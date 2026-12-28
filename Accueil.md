@@ -7,7 +7,7 @@ mis_à_jour: 2026-12-28
 
 > Raconter des événements historiques vrais mais absurdes, qui parlent encore de nous.
 
-- [[Ligne éditoriale]] · [[Production]] · [[Mascotte]] · [[Bibliothèque 3D]] · [[Idées d'épisodes]]
+- [[Ligne éditoriale]] · [[Production]] · [[Mascotte]] · [[Bibliothèque 3D]] · [[Introduction]] · [[Idées d'épisodes]]
 - Épisode en cours : [[01 - Le Vasa]]
 
 ## Où on en est
@@ -31,6 +31,8 @@ mis_à_jour: 2026-12-28
 - [x] Ombres portées nettes au contact et floues au loin, au bord stable : `ombres()` dans la bibliothèque, allumées dans `coucou.blend` ; les six scènes du Vasa ne les ont pas
 - [x] Vrais reflets de la scène sur l'eau, les vitres, les sols lisses et le miroir : `reflets()` dans la bibliothèque, allumés dans `coucou.blend` ; les six scènes du Vasa ne les ont pas
 - [x] Amélioration du rendu en 15 étapes, sur la bibliothèque et Coucou (branche `amelioration-rendu`) : arêtes, bruit des vêtements, particules, lumière traversante, brume, flou, étalonnage. Suivi, réglages et temps : [[RENDU]] ; les six scènes du Vasa ne les ont pas
+- [x] Introduction commune à toutes les vidéos : `Intro/intro.blend`, 3 s, années et couleur réglables, une commande par épisode. Voir [[Introduction]]
+- [ ] Valider l'introduction commune (`Rendus/intro_apercu.mp4`), puis décider si l'épisode 1 l'adopte à la place de `1_voyage.blend`
 - [ ] Refaire les vignettes et les planches de la bibliothèque avec l'usure, le relief et la brillance
 - [ ] Publier l'épisode 1
 

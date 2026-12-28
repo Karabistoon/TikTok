@@ -3,7 +3,7 @@
 1. Faits et sources
 2. Script, validé avant toute image
 3. Voix
-4. Scène Blender, calée sur la voix
+4. Scènes Blender, calées sur la voix. La première est toujours l'[[Introduction]] commune.
 5. Rendu sur le PC de jeu (Eevee, environ 0,25 s par image)
 6. Voix, musique et sous-titres
 7. Publication, avec l'étiquette IA

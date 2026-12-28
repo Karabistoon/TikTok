@@ -7,6 +7,7 @@ Commencer par [Accueil](Accueil.md).
 | Dossier | Contenu |
 |---|---|
 | `Épisodes` | un dossier par épisode : faits, sources, script, plans |
+| `Intro` | la scène d'introduction commune à toutes les vidéos |
 | `Personnages` | la mascotte et ses anciennes versions |
 | `Blender` | scènes 3D et scripts Python qui les construisent |
 | `Médias` | musique originale |

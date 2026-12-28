@@ -6,6 +6,7 @@
 # Vidéos finales et voix générées : gardées hors de Git
 Rendus/
 Voix/
+*.mp4
 __pycache__/
 .DS_Store
 Thumbs.db
