@@ -18,6 +18,7 @@
     translucide(False)                                # coupe la lumière qui traverse la peau, les feuilles, la cire et les tissus fins ; translucide() la remet
     brume()                                           # brume légère au loin ; brume(rayons=True) : rais de lumière en intérieur ; brume(False) la coupe
     flou(.4)                                          # flou de mouvement, de 0 (aucun) à 1 ; flou(.4, sujet=r) garde r net
+    etalonnage()                                      # contraste, hautes lumières, teintes, vignettage et grain légers ; etalonnage(False) le coupe
 """
 import bpy,json,os,random
 from math import radians,atan2,degrees,pi,sin,cos
@@ -388,6 +389,52 @@ def flou(quantite=.4,scene=None,sujet=None,net=3):
     s.frame_set(im);V=[max((((a[0]-b[0])**2+(a[1]-b[1])**2)**.5 for a,b in zip(p,n)),default=0)/2 for p,n in zip(P,P[2:])]   # pixels par image
     for f,v in zip(range(s.frame_start,s.frame_end+1),V):r.motion_blur_shutter=min(q,1,net/max(v,.001));r.keyframe_insert('motion_blur_shutter',frame=f)
     s['flou images']=(s.frame_start,s.frame_end);s.frame_set(im)
+ETALONNAGE='Étalonnage'
+def _groupe_etalonnage():
+    g=bpy.data.node_groups.get(ETALONNAGE)
+    if g:return g
+    g=bpy.data.node_groups.new(ETALONNAGE,'CompositorNodeTree');I=g.interface;I.new_socket('Image',in_out='OUTPUT',socket_type='NodeSocketColor');I.new_socket('Image',in_out='INPUT',socket_type='NodeSocketColor')
+    for n,v,a,b in(('Actif',1,0,1),('Contraste',.1,-.5,.5),('Hautes lumières',.80,.3,1),('Chaleur',.5,0,2),('Vignettage',.18,0,1),('Grain',.05,0,.3)):x=I.new_socket(n,in_out='INPUT',socket_type='NodeSocketFloat');x.default_value=v;x.min_value=a;x.max_value=b
+    N=g.nodes.new;J=g.links.new;e=N('NodeGroupInput');s=N('NodeGroupOutput');E=lambda n:e.outputs[n]
+    def M(op,*v,cl=False):
+        n=N('ShaderNodeMath');n.operation=op;n.use_clamp=cl
+        for i,x in enumerate(v):
+            if hasattr(x,'node'):J(x,n.inputs[i])
+            else:n.inputs[i].default_value=x
+        return n.outputs[0]
+    def mix(f,a,b):   # nombres
+        return M('ADD',M('MULTIPLY',a,M('SUBTRACT',1.,f)),M('MULTIPLY',b,f))
+    q=N('CompositorNodeSeparateColor');J(E('Image'),q.inputs[0]);C=[q.outputs[i] for i in range(3)];L=M('MAXIMUM',M('ADD',M('ADD',M('MULTIPLY',C[0],.2126),M('MULTIPLY',C[1],.7152)),M('MULTIPLY',C[2],.0722)),1e-4)
+    k=M('POWER',M('DIVIDE',L,.18),E('Contraste'))                                        # contraste sur la clarté seule : la teinte ne bouge pas
+    t=M('SMOOTH_MIN',M('SQRT',L),1.,.1)                                                 # 0 dans l'ombre, 1 en pleine lumière
+    T=[M('ADD',1.,M('MULTIPLY',E('Chaleur'),mix(t,a,b))) for a,b in((-.05,.035),(-.005,.005),(.07,-.05))]   # ombres froides, lumières chaudes
+    co=N('CompositorNodeImageCoordinates');J(E('Image'),co.inputs[0]);d=N('ShaderNodeVectorMath');d.operation='DISTANCE';J(co.outputs['Normalized'],d.inputs[0]);d.inputs[1].default_value=(.5,.5,0);r=N('ShaderNodeMapRange');r.interpolation_type='SMOOTHSTEP';J(d.outputs['Value'],r.inputs[0]);r.inputs[1].default_value=.30;r.inputs[2].default_value=.72;vi=M('SUBTRACT',1.,M('MULTIPLY',r.outputs[0],E('Vignettage')))
+    kv=M('MULTIPLY',k,vi);C=[M('MULTIPLY',M('MULTIPLY',c,kv),x) for c,x in zip(C,T)]
+    # hautes lumières : au-delà du seuil, le canal le plus fort tend vers 1 sans l'atteindre et les deux autres suivent (formule Khronos PBR Neutral)
+    p=M('MAXIMUM',M('MAXIMUM',M('MAXIMUM',C[0],C[1]),C[2]),1e-4);h=E('Hautes lumières');D=M('SUBTRACT',1.0001,h);pn=M('SUBTRACT',1.,M('DIVIDE',M('MULTIPLY',D,D),M('MAXIMUM',M('SUBTRACT',M('ADD',p,D),h),1e-4)));fort=M('GREATER_THAN',p,h);pf=mix(fort,p,pn);rp=M('DIVIDE',pf,p);bl=M('MULTIPLY',fort,M('SUBTRACT',1.,M('DIVIDE',1.,M('ADD',1.,M('MULTIPLY',.15,M('MAXIMUM',M('SUBTRACT',p,pn),0.))))));A=[mix(bl,M('MULTIPLY',c,rp),pf) for c in C]
+    w=N('ShaderNodeMapRange');w.interpolation_type='SMOOTHSTEP';J(p,w.inputs[0]);w.inputs[1].default_value=1.3;w.inputs[2].default_value=2.4   # flammes et lumières vives : canal par canal, l'orange vire au jaune au lieu de rosir
+    seul=lambda c:mix(M('GREATER_THAN',c,h),c,M('SUBTRACT',1.,M('DIVIDE',M('MULTIPLY',D,D),M('MAXIMUM',M('SUBTRACT',M('ADD',c,D),h),1e-4))));C=[mix(w.outputs[0],a,seul(c)) for a,c in zip(A,C)]
+    fr=N('CompositorNodeSceneTime').outputs['Frame'];m=N('ShaderNodeVectorMath');m.operation='SCALE';J(co.outputs['Pixel'],m.inputs[0]);m.inputs['Scale'].default_value=.62;z=N('ShaderNodeCombineXYZ');J(M('MULTIPLY',fr,7.3),z.inputs[2]);a=N('ShaderNodeVectorMath');a.operation='ADD';J(m.outputs[0],a.inputs[0]);J(z.outputs[0],a.inputs[1])
+    no=N('ShaderNodeTexNoise');no.noise_dimensions='3D';no.inputs['Scale'].default_value=1;no.inputs['Detail'].default_value=0;J(a.outputs[0],no.inputs['Vector']);gr=M('ADD',1.,M('MULTIPLY',M('SUBTRACT',no.outputs[0],.5),M('MULTIPLY',E('Grain'),M('SUBTRACT',9.,M('MULTIPLY',t,7.)))))   # plus présent dans les tons sombres, change à chaque image
+    u=N('CompositorNodeCombineColor');[J(M('MULTIPLY',c,gr),u.inputs[i]) for i,c in enumerate(C)];J(q.outputs[3],u.inputs[3])
+    x=N('ShaderNodeMix');x.data_type='RGBA';J(E('Actif'),x.inputs[0]);J(E('Image'),x.inputs[6]);J(u.outputs[0],x.inputs[7]);J(x.outputs[2],s.inputs[0])
+    for i,n in enumerate(g.nodes):n.location=(200*(i//8),-170*(i%8))
+    return g
+def etalonnage(oui=True,scene=None,contraste=None,lumieres=None,chaleur=None,vignettage=None,grain=None):
+    """Étalonnage léger, en dernier : contraste, hautes lumières retenues (rien ne brûle, les teintes restent), ombres un peu froides et lumières
+    un peu chaudes, coins à peine assombris, grain fin. À poser sur une vue « Standard » : le rose de Coucou n'y bouge presque pas.
+    Tout se règle sur le nœud « Étalonnage » du compositing, ou ici ; 0 coupe chaque effet (lumieres=1 : hautes lumières brutes).
+    Interrupteur : propriété de scène « Étalonnage », ou etalonnage(False)."""
+    s=scene or bpy.context.scene;s[ETALONNAGE]=bool(oui);s.id_properties_ui(ETALONNAGE).update(description='Contraste, hautes lumières, teintes, vignettage et grain. Décocher pour revoir le rendu brut.');t=s.compositing_node_group
+    n=next((n for n in t.nodes if n.type=='GROUP' and n.node_tree and n.node_tree.name.startswith(ETALONNAGE)),None) if t else None
+    if not oui and not n:return None
+    if not t:
+        t=bpy.data.node_groups.new('Compositing','CompositorNodeTree');t.interface.new_socket('Image',in_out='OUTPUT',socket_type='NodeSocketColor');a=t.nodes.new('CompositorNodeRLayers');a.scene=s;z=t.nodes.new('NodeGroupOutput');z.location=(700,0);t.links.new(a.outputs[0],z.inputs[0]);s.compositing_node_group=t
+    if not n:   # juste avant la sortie, après ce que la scène fait déjà
+        z=next(x for x in t.nodes if x.type=='GROUP_OUTPUT');av=z.inputs[0].links[0].from_socket;n=t.nodes.new('CompositorNodeGroup');n.node_tree=_groupe_etalonnage();n.name=n.label=ETALONNAGE;n.width=220;n.location=(z.location.x-300,z.location.y);t.links.new(av,n.inputs['Image']);t.links.new(n.outputs[0],z.inputs[0]);_piloter(n.inputs['Actif'],'default_value','v',s,ETALONNAGE)
+    for k,v in(('Contraste',contraste),('Hautes lumières',lumieres),('Chaleur',chaleur),('Vignettage',vignettage),('Grain',grain)):
+        if v is not None:n.inputs[k].default_value=v
+    s.render.use_compositing=True;s.render.compositor_device='GPU';s.update_tag();return n
 def _charger(nom):
     if nom not in INDEX:raise KeyError(f"« {nom} » absent. Proches : {chercher(nom[:4])[:8]}")
     if nom in _m:
