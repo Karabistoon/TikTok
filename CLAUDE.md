@@ -4,6 +4,7 @@ Base de production d'une série TikTok en français. Lire `Accueil.md`, `Ligne �
 
 - Vérifier chaque fait historique avec deux sources sérieuses, les noter dans l'épisode, signaler les incertitudes.
 - Faire valider le script avant de produire des images.
+- Coucou ne parle jamais ; le narrateur lui parle et il répond par des gestes (voir `Ligne éditoriale.md`). Épisodes de plus d'une minute.
 - Ne pas expliquer la morale dans les scripts.
 - Les scripts Blender utilisent des chemins `/home/claude/m` à adapter.
 - Vidéos finales dans `Rendus/`, voix dans `Voix/` : jamais dans Git.

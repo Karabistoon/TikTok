@@ -5,8 +5,9 @@
 ![[coucou_poses.png]]
 
 ## Identité
-- **Caractère** : blasé, pince-sans-rire. Il annonce l'heure depuis des siècles et il en a assez. Il ne fait pas la morale, il constate.
-- **Accroche** : « Coucou. 1628. » au début de chaque vidéo
+- **Caractère** : blasé, pince-sans-rire. Il annonce l'heure depuis des siècles et il en a assez. Il obéit à contrecœur.
+- **Muet** : il ne parle jamais. Il répond au narrateur par des gestes.
+- **Rôle** : le cobaye que le narrateur envoie dans chaque époque
 - **Couleur réservée** : rose vif `#FF3C9E`, jamais dans les décors
 - **Tic** : il consulte son cadran quand ça va mal tourner, puis il ferme la porte
 

@@ -6,54 +6,62 @@ statut: script à valider
 
 > Des gens savaient. Le navire est parti quand même.
 
-## Script (environ 45 s)
-Coucou. 1628.
+## Script (70 à 85 secondes)
 
-Le roi de Suède veut un navire de guerre comme on n'en a jamais vu. Soixante-quatre canons.
+Le narrateur parle, Coucou répond seulement par des gestes.
 
-Un mois avant le départ, on fait un test : trente hommes courent d'un bord à l'autre.
-
-Au troisième passage, le bateau penche tellement… qu'on arrête tout.
-
-Enfin… on arrête le test. Pas le bateau.
-
-Le roi est à la guerre. Et il est pressé. Alors personne n'insiste.
-
-Le 10 août, le Vasa quitte Stockholm. Un coup de vent. Il se couche. Il coule.
-
-Il a parcouru environ un kilomètre.
-
-Le roi exige un coupable. On interroge tout le monde. Le plan ? Le roi l'avait approuvé. L'architecte ? Il est mort.
-
-Coupables : zéro. Et ceux qu'on a interrogés ? Ils ont fini par être promus.
+| Narrateur | Coucou |
+|---|---|
+| Époque de départ : 2026. Destination : Stockholm, 1628. Allez, Coucou. Au travail. | Air blasé. Il regarde l'année affichée, puis nous. Voyage. |
+| Voici le Vasa. Le roi de Suède veut un navire qui impressionne toute la Baltique. Soixante-quatre canons. | Minuscule devant la coque. Il lève la tête. Longtemps. |
+| Monte à bord. | Il fait non de la tête. |
+| Coucou. | Il monte, à reculons. |
+| Quelques semaines avant le départ, on teste la stabilité. Trente hommes courent d'un bord à l'autre du pont. Trente et un, aujourd'hui. | Il comprend. Il court avec eux. |
+| Premier passage : ça penche. Deuxième passage : ça penche beaucoup. Troisième passage… | Il glisse d'un bord à l'autre, agrippé à ses volets. |
+| L'amiral arrête tout. Il a peur que le navire se retourne à quai. | Il s'éponge le front du bout de l'aile. Soulagé. |
+| Il arrête le test, Coucou. Pas le bateau. | Il se fige. Une paupière tombe. |
+| Le roi est à la guerre, et il est pressé. L'amiral ordonne de partir quand même. Tu veux dire quelque chose ? | Il ouvre le bec. Regarde l'amiral. Regarde les canons. Referme le bec. |
+| Tu t'intègres très bien. | Regard noir. |
+| Dix août. Tout Stockholm est venu voir. Le Vasa prend le large. | Il salue la foule, crispé. Ses aiguilles tremblent. |
+| Une rafale. Le navire penche… et se redresse. | Il souffle. |
+| Deuxième rafale. | Il regarde son cadran. Il rentre. Il ferme les volets. |
+| L'eau entre par les ouvertures des canons. Le navire coule. Il a parcouru mille trois cents mètres. | Vue large. Seuls les mâts dépassent. |
+| Une trentaine de personnes sont mortes. | Plan fixe. Aucun gag. Les volets restent fermés. |
+| Le roi exige un coupable. On interroge le capitaine : c'est le vent. On interroge les constructeurs : c'est le roi qui a validé les mesures. | Il ressort, trempé, à la barre des témoins. Sa tête suit chaque réponse. |
+| Résultat de l'enquête : personne. Et ceux qu'on a interrogés finiront tous par être promus. | On lui accroche une médaille. Il la regarde. Il nous regarde. |
+| Félicitations, Coucou. Prochaine mission demain. | Il claque les volets. La médaille reste coincée dehors. |
 
 ## Faits vérifiés
-| Fait | Source |
+| Fait | Sources |
 |---|---|
-| 10 août 1628, premier voyage, 30 morts | Musée du Vasa |
-| 64 canons | Discover |
-| Test : 30 hommes, arrêté après trois passages, vers le 8 ou 9 juillet | Musée du Vasa |
-| Le roi, en guerre en Prusse, avait insisté pour que le navire parte | Musée du Vasa |
-| Plan approuvé par le roi, constructeur d'origine mort l'année précédente | Musée du Vasa |
-| Personne n'a été puni ; les personnes interrogées ont ensuite été promues | Musée du Vasa |
+| 10 août 1628, premier voyage, devant une grande foule | Musée du Vasa, Naval History |
+| 64 canons | WGBH, Discover |
+| Test : 30 hommes, arrêté après trois passages, risque de chavirer à quai | Musée du Vasa (deux pages) |
+| L'amiral ordonne de partir malgré tout, sous la pression du roi | Musée du Vasa |
+| Première rafale : il se redresse. Seconde : l'eau entre par les sabords | Musée du Vasa, Naval History |
+| 1 300 mètres | Musée du Vasa, Wikipédia |
+| Une trentaine de morts sur environ 150 personnes | Musée du Vasa |
+| Le capitaine accuse le vent, les constructeurs renvoient au roi | Musée du Vasa |
+| Personne n'est puni, les personnes interrogées sont promues plus tard | Musée du Vasa |
 
 ## À surveiller
-- **Distance** : « à peine un kilomètre » selon le musée, environ 1 300 m ailleurs. Dire « environ un kilomètre ».
-- **« Personne n'insiste »** : le maître d'équipage Jöran Matsson connaissait le problème et ne l'a pas signalé au roi (musée). Ne pas dire « personne n'a prévenu le roi » sans autre source.
-- **30 morts** : absent du script, à traiter avec sobriété si on l'ajoute.
+- **« C'est le roi qui a validé les mesures »** : c'est la réponse des constructeurs, à présenter comme telle.
+- **Date du test** : vers le 8 ou 9 juillet, « probablement » selon le musée. D'où « quelques semaines avant ».
+- **Citations** : ne pas mettre de paroles historiques dans la bouche du capitaine, leur source est incertaine.
+- **Les morts** : aucun gag sur ce plan.
 
 ## Sources
 - [Musée du Vasa, l'enquête](https://www.vasamuseet.se/en/vasa-history/inquest)
 - [Musée du Vasa, audioguide](https://www.vasamuseet.se/besok/audioguide/audioguide-english/textversion/8.-the-inquiry)
 - [Musée du Vasa, le naufrage](https://www.vasamuseet.se/en/visit/exhibitions/brickwrecks/brickwrecks-english-text/vasa/first-the-worst)
+- [Musée du Vasa, la catastrophe](https://www.vasamuseet.se/en/vasa-history/disaster)
+- [Musée du Vasa, chronologie](https://www.vasamuseet.se/en/explore/vasa-history/timeline)
+- [Naval History, 2010](https://www.usni.org/magazines/naval-history/2010/april/museum-report)
+- [WGBH, 2016](https://www.wgbh.org/news/2016-10-11/new-clues-emerge-in-centuries-old-swedish-shipwreck)
 - [Discover Magazine](https://www.discovermagazine.com/the-sciences/the-vasa-warship-sank-after-only-25-minutes-of-sailing-taking-30-lives-with)
 
-## Plans
-0. Coucou arrive de 2026
-1. Le navire immense, Coucou minuscule devant
-2. La course de trente hommes, le pont qui penche
-3. Silence gêné : tout le monde regarde ailleurs
-4. Coucou regarde son cadran, rentre chez lui et ferme ses volets
-5. Le départ, le vent, le navire se couche
-6. L'enquête : chacun montre son voisin du doigt
-7. Médailles pour tout le monde
+## Décors à construire
+1. Le chantier, la coque vue d'en bas
+2. Le pont, qui penche, et des marins simples
+3. Le port et la mer, avec les deux rafales
+4. La salle d'enquête
