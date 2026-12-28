@@ -227,18 +227,19 @@ area((-3,-4,4.5),240,2.5,(1,.95,.88));area((4,-3,2),70,3,(.8,.9,1));area((2,4,4)
 bpy.ops.mesh.primitive_plane_add(size=60);fl=bpy.context.object
 cd=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',cd);C.objects.link(cam);S.camera=cam;cd.lens=70;cam.location=(0,-7.6,1.7);cam.rotation_euler=(V((0,0,1.02))-cam.location).to_track_quat('-Z','Y').to_euler()
 S.render.resolution_x,S.render.resolution_y=640,800;cd.lens=88
-import sys
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import coucou_matieres
+def habiller(sortie):coucou_matieres.R.textures(coucou_matieres.TEXTURES);coucou_matieres.B.textures(coucou_matieres.TEXTURES);coucou_matieres.habiller(B,coucou_matieres.TEXTURES);coucou_matieres.polir(B,coucou_matieres.TEXTURES);coucou_matieres.finir(S,sortie)   # usure, relief et brillance ; après l'export .glb, qui garde les couleurs unies
 S.render.fps=24;fl.hide_render=True;S.render.film_transparent=True;S.render.image_settings.color_mode='RGBA';bg.inputs[0].default_value=(1,.98,.96,1);bg.inputs[1].default_value=.55
 S.frame_start,S.frame_end=1,48;R.animation_data.action=acts['repos'];S.frame_set(1);S.render.resolution_x,S.render.resolution_y=760,950;cd.lens=74
 if sys.argv[1]=='poses':
     bpy.ops.object.select_all(action='DESELECT');R.select_set(True);B.select_set(True);bpy.context.view_layer.objects.active=R
     bpy.ops.export_scene.gltf(filepath='out/coucou.glb',use_selection=True,export_animation_mode='ACTIONS')
-    bpy.ops.wm.save_as_mainfile(filepath='/home/claude/m/out/coucou.blend')
+    habiller('/home/claude/m/out/coucou.blend');bpy.ops.wm.save_as_mainfile(filepath='/home/claude/m/out/coucou.blend',relative_remap=False)
     for n,a in(('blase',18),('surpris',-10),('parle',14),('content',0),('inquiet',16)):
         R.animation_data.action=acts[n];S.frame_set(1);R.rotation_euler=(0,0,rad(a));S.render.filepath=f'/home/claude/m/out/coucou_{n}.png';bpy.ops.render.render(write_still=True)
     print('TRIS',sum(len(p.vertices)-2 for p in B.data.polygons))
 else:
-    S.cycles.samples=14;S.render.use_persistent_data=True;R.animation_data.action=acts['voyage'];R.rotation_euler=(0,0,rad(14))
+    habiller(sys.argv[2]+'/x');S.cycles.samples=14;S.render.use_persistent_data=True;R.animation_data.action=acts['voyage'];R.rotation_euler=(0,0,rad(14))
     S.render.resolution_x,S.render.resolution_y=540,960;cd.lens=76;cam.location=(0,-7.6,1.9);cam.rotation_euler=(V((0,0,1.22))-cam.location).to_track_quat('-Z','Y').to_euler()
     fr=[int(x) for x in sys.argv[3].split(',')] if len(sys.argv)>3 else range(1,121,2)
     for n in fr:S.frame_set(n);S.render.filepath=f'{sys.argv[2]}/{n:04d}.png';bpy.ops.render.render(write_still=True)

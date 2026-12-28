@@ -2,9 +2,9 @@
 # Usage : python3 construire.py DOSSIER [catégorie ...]      (module bpy, ou : blender -b --python construire.py -- DOSSIER)
 import sys,os,json,uuid;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy
-from outils import *;import rendu,vivants,objets3
+from outils import *;import rendu,vivants,objets3,usure_bibliotheque as usure,relief_bibliotheque as relief,brillance_bibliotheque as brillance
 arg=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
-D=os.path.abspath(arg[0]);seul=arg[1:];VI=os.path.join(D,'Vignettes');os.makedirs(VI,exist_ok=True)
+D=os.path.abspath(arg[0]);seul=arg[1:];VI=os.path.join(D,'Vignettes');os.makedirs(VI,exist_ok=True);TX=os.path.join(D,'Textures')
 CATS={'Personnages':vivants.PERSOS,'Animaux':vivants.ANIM,**{k:v for k,v in CAT.items()}}
 FICH={'Personnages':'personnages','Animaux':'animaux','Bâtiments':'batiments','Mobilier':'mobilier','Véhicules':'vehicules','Nature':'nature','Accessoires':'accessoires','Symboles':'symboles','Décors':'decors'}
 idc=lambda c:str(uuid.uuid5(uuid.NAMESPACE_URL,'tiktok-coucou/'+c))
@@ -26,11 +26,11 @@ def navire_vasa():
 p_index=os.path.join(D,'index.json');index=json.load(open(p_index)) if os.path.exists(p_index) else {}
 for cat,L in CATS.items():
     if seul and cat not in seul:continue
-    bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;cam,aides=rendu.scene();L=list(L);faits=[]
+    bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;cam,aides=rendu.scene();L=list(L);faits=[];usure.case(S);relief.textures(TX);relief.case(S);brillance.textures(TX);brillance.case(S);S[relief.FOCALE]=70/36*256   # vignettes : objectif de 70 mm, 256 pixels
     if cat=='Véhicules':L.append(('Vasa',navire_vasa))
     for i,(nom,f) in enumerate(L):
         r=f();obs=r if isinstance(r,list) else [r];c=bpy.data.collections.new(nom);S.collection.children.link(c)
-        for o in obs:c.objects.link(o)
+        for o in obs:c.objects.link(o);usure.habiller(o,nom,cat);relief.habiller(o,nom,cat,TX);brillance.habiller(o,nom,cat,TX)
         if cat in('Personnages','Animaux') and i==0:pass
         img=os.path.join(VI,nomf(nom)+'.png');rendu.vignette(obs,cam,img);bb=[o.matrix_world@V(q) for o in obs if o.type=='MESH' for q in o.bound_box];t=[max(q[k] for q in bb)-min(q[k] for q in bb) for k in range(3)]
         c.hide_render=True;faits.append((nom,c,obs,img,t));index[nom]=dict(fichier=FICH[cat]+'.blend',categorie=cat,taille=[round(x,2) for x in t],vignette=nomf(nom)+'.png')
@@ -55,5 +55,5 @@ for cat,L in CATS.items():
         a.asset_mark();a.asset_data.catalog_id=idc('Animations')
         index.setdefault('_animations',{})[a.name]=dict(fichier=FICH[cat]+'.blend',images=int(a.frame_end-a.frame_start))
     for w in list(bpy.data.worlds):bpy.data.worlds.remove(w)
-    bpy.ops.outliner.orphans_purge(do_recursive=True);bpy.ops.wm.save_as_mainfile(filepath=os.path.join(D,FICH[cat]+'.blend'),compress=True);print('#',cat,len(faits),round(os.path.getsize(os.path.join(D,FICH[cat]+'.blend'))/1e6,2),'Mo',flush=True)
+    del S[relief.FOCALE];bpy.ops.outliner.orphans_purge(do_recursive=True);relief.chemins();brillance.chemins();bpy.ops.wm.save_as_mainfile(filepath=os.path.join(D,FICH[cat]+'.blend'),compress=True,relative_remap=False);print('#',cat,len(faits),round(os.path.getsize(os.path.join(D,FICH[cat]+'.blend'))/1e6,2),'Mo',flush=True)
     json.dump(index,open(p_index,'w'),ensure_ascii=False,indent=1)

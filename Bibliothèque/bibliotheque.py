@@ -6,25 +6,218 @@
     tenir(m, prendre('Tulipe rouge'))                 # met un objet dans la main
     aller(m, (0, 0, 0), (3, 0, 0), 1, 72)             # marche d'un point à un autre
     foule(['Paysan', 'Paysanne'], [(x, 2, 0) for x in range(5)], 'Perso_Acclame')
+    usure(False)                                      # coupe l'usure des surfaces (True : la remet)
+    relief(False)                                     # coupe le relief des matières ; relief() le remet et l'accorde à la caméra
+    brillance(False)                                  # revient à la brillance uniforme ; brillance() remet une roughness par matière
+    occlusion(False)                                  # coupe l'ombre des recoins et des contacts ; occlusion() la remet, occlusion(rayon=.5) l'élargit
+    eclairage()                                       # image HDRI à la place du monde uni, soleil calé dessus ; eclairage(False) revient à l'ancienne lumière
+    ombres()                                          # ombres nettes au contact, floues au loin ; ombres(False) revient aux anciennes
+    reflets()                                         # vrai reflet de la scène dans l'eau, les vitres, les sols lisses et le miroir ; reflets(False) le coupe
 """
 import bpy,json,os,random
-from math import radians,atan2,degrees
+from math import radians,atan2,degrees,pi
 from mathutils import Matrix,Vector
 ICI=os.path.dirname(os.path.abspath(__file__))
 DOSSIER=next((d for d in(ICI,os.path.join(ICI,'..'),os.path.join(ICI,'..','..','Bibliothèque')) if os.path.exists(os.path.join(d,'index.json'))),ICI)
 INDEX=json.load(open(os.path.join(DOSSIER,'index.json'),encoding='utf-8'));ANIMS=INDEX.pop('_animations');_m={}
 def chercher(mot):return[n for n,i in INDEX.items() if mot.lower() in(n+' '+i['categorie']).lower()]
+USURE='Usure des surfaces'
+def usure(oui=True,scene=None):
+    """Interrupteur : propriété de scène « Usure des surfaces » (Propriétés > Scène > Propriétés personnalisées)."""
+    s=scene or bpy.context.scene;s[USURE]=bool(oui);s.id_properties_ui(USURE).update(description='Bruit à trois échelles sur les grandes surfaces. Décocher pour revoir les aplats.');s.update_tag()
+RELIEF='Relief des matières';FOCALE='Relief focale (px)'
+def relief(oui=True,scene=None):
+    """Interrupteur du relief (normal maps). À rappeler après un changement d'objectif ou de format : l'atténuation au loin
+    se règle sur la caméra active. Sans caméra, elle suppose l'objectif de la série (30 mm en 1080 x 1920)."""
+    s=scene or bpy.context.scene;s[RELIEF]=bool(oui);s.id_properties_ui(RELIEF).update(description='Normal maps des matières (fibres, joints, trames). Décocher pour revoir les surfaces lisses.');_focale(s);s.update_tag()
+BRILLANCE='Brillance des matières'
+def brillance(oui=True,scene=None):
+    """Interrupteur de la brillance : roughness propre à chaque matière, plus traces de doigts, zones polies et humidité de près.
+    À rappeler après un changement d'objectif ou de format, comme relief()."""
+    s=scene or bpy.context.scene;s[BRILLANCE]=bool(oui);s.id_properties_ui(BRILLANCE).update(description='Roughness propre à chaque matière, avec traces de doigts, zones polies et humidité de près. Décocher pour revoir la brillance uniforme.');_focale(s);s.update_tag()
+def _focale(s):   # taille à l'écran, pour effacer relief et cartes de brillance au loin
+    c=s.camera
+    if c and c.type=='CAMERA' and c.data.type=='PERSP':
+        c=c.data;x,y=s.render.resolution_x,s.render.resolution_y;v=c.sensor_fit=='VERTICAL';s[FOCALE]=c.lens*(y/c.sensor_height if v else (x if c.sensor_fit=='HORIZONTAL' else max(x,y))/c.sensor_width)
+def occlusion(oui=True,scene=None,rayon=None):
+    """Occlusion ambiante en espace écran d'EEVEE (balayage d'horizon, comme GTAO), débruitée : recoins et points de contact.
+    Elle n'assombrit que la lumière du monde, pas le soleil ni les lampes. À la main : case « Raytracing » des propriétés de rendu.
+    rayon en mètres : .30 par défaut, un cinquième d'un personnage. À agrandir ou réduire si la scène n'est pas à l'échelle 1 unité = 1 m."""
+    s=scene or bpy.context.scene;e=s.eevee;o=e.ray_tracing_options;r=rayon or (e.fast_gi_distance if e.fast_gi_method=='AMBIENT_OCCLUSION_ONLY' and e.fast_gi_distance>.001 else 0) or .30
+    e.use_raytracing=bool(oui);e.use_fast_gi=True;e.fast_gi_method='AMBIENT_OCCLUSION_ONLY';e.fast_gi_distance=r
+    e.fast_gi_thickness_near=r/15                     # plus épais, les joints des sols tournent au trait noir
+    e.fast_gi_resolution='2';e.fast_gi_ray_count=2;e.fast_gi_step_count=8;e.fast_gi_quality=.25;e.fast_gi_bias=.05
+    e.ray_tracing_method='PROBE';o.trace_max_roughness=0   # garde les reflets d'avant : pas de reflets d'écran en plus
+    o.use_denoise=o.denoise_spatial=o.denoise_temporal=o.denoise_bilateral=True
+    if s.get(REFLETS):                                  # reflets() passe par le même moteur : il reste allumé, l'occlusion s'y coupe par son rayon
+        s['reflets avant']=dict(trace=e.use_raytracing,methode='PROBE',seuil=0.,resolution=o.resolution_scale,rayon=r);_tracer(e)
+        if not oui:e.use_raytracing=True;e.fast_gi_distance=.0001
+REFLETS='Reflets de la scène'
+CIEL='Éclairage HDRI';CIELS=os.path.join(DOSSIER,'Ciels');CIEL_DEFAUT='port_de_stockholm_15h30'
+def _panorama(i):
+    """Sépare le soleil du reste d'un panorama : direction, énergie, plafond, et lumière du ciel sur une surface face au soleil."""
+    import numpy as np
+    x,y=i.size;b=np.empty(x*y*4,np.float32);i.pixels.foreach_get(b);b=b.reshape(y,x,4)[...,:3].astype(np.float64);el=((np.arange(y)+.5)/y-.5)*np.pi;az=(.5-(np.arange(x)+.5)/x)*2*np.pi;c=np.cos(el)[:,None]
+    D=np.stack([c*np.cos(az),c*np.sin(az),np.repeat(np.sin(el)[:,None],x,1)],-1);om=c*(np.pi/y)*(2*np.pi/x);L=np.array((.2126,.7152,.0722));Y=b@L;moy=(np.minimum(Y,np.percentile(Y,99.5))*om).sum()/(4*np.pi)
+    plafond=20*moy;g=np.minimum(1,plafond/np.maximum(b.max(-1),1e-9))[...,None];e=b*(1-g)*om[...,None];n=D[np.unravel_index(Y.argmax(),Y.shape)];v=((e@L)*(D@n>.985))[...,None]*D;d=v.sum((0,1));k=np.linalg.norm(d);d=d/k if k>0 else n
+    return dict(dir=Vector(d),soleil=e.sum((0,1)),plafond=float(plafond),ciel=float((((b*g)@L)*om*np.clip(D@d,0,None)).sum()),lum=L)
+def _piloter(o,prop,expr,s,case=None):   # suit une case de scène, sans script : l'interrupteur marche aussi à la main
+    o.driver_remove(prop);d=o.driver_add(prop).driver;v=d.variables.new();v.name='v';v.targets[0].id_type='SCENE';v.targets[0].id=s;v.targets[0].data_path='["%s"]'%(case or CIEL);d.expression=expr
+def eclairage(ciel=True,scene=None,tourner=None,exposition=0,soleil=.5,fond=False,lampes=('SUN',)):
+    """Image HDRI pour la lumière ambiante et les reflets, à la place du monde uni. À appeler quand la scène est éclairée.
+    Interrupteur : propriété de scène « Éclairage HDRI », ou eclairage(False) / eclairage(True).
+    ciel : nom d'une image de Bibliothèque/Ciels, ou chemin d'une autre. Le soleil de la scène est remplacé par une lampe à la place du
+    soleil de l'image, de même teinte ; le disque est retiré de l'image pour ne pas compter deux fois.
+    tourner : degrés, tourne l'image et le soleil ensemble. Par défaut le soleil garde le côté qu'il avait dans la scène.
+    exposition : en diaphragmes ; à 0, une surface claire face au soleil arrive juste sous le blanc. soleil : 1 = contraste réel de l'image.
+    fond=True montre l'image derrière la scène ; sinon la caméra garde le fond d'avant. lampes : types de lampes remplacés."""
+    s=scene or bpy.context.scene;w=s.world;monte=bool(w and 'ciel' in w)
+    if ciel is False or (ciel is True and monte):
+        if monte:s[CIEL]=bool(ciel);s.update_tag()
+        return
+    if monte:   # on change d'image : retour à l'état d'avant
+        s.world=w['monde'];bpy.data.worlds.remove(w);w=s.world
+        for o in list(s.objects):
+            if o.get('ciel')=='soleil':l=o.data;bpy.data.objects.remove(o);bpy.data.lights.remove(l)
+            elif o.get('ciel')=='avant':o.driver_remove('hide_render');o.driver_remove('hide_viewport');o.hide_render=o.hide_viewport=False;del o['ciel']
+    f=CIEL_DEFAUT if ciel is True else ciel;f=f if os.path.exists(f) else os.path.join(CIELS,f+('' if f.endswith(('.exr','.hdr')) else '.exr'));i=bpy.data.images.load(f,check_existing=True);P=_panorama(i)
+    if bpy.data.filepath:
+        try:i.filepath=bpy.path.relpath(i.filepath)
+        except ValueError:pass                            # autre disque
+    s[CIEL]=True;s.id_properties_ui(CIEL).update(description="Lumière ambiante, reflets et soleil tirés de l'image HDRI. Décocher pour revoir le monde uni et l'ancienne lumière.")
+    V=[o for o in s.objects if o.type=='LIGHT' and o.data.type in lampes and not o.hide_render];S=max((o for o in V if o.data.type=='SUN'),key=lambda o:o.data.energy,default=None);bpy.context.view_layer.update()
+    d=P['dir'];E=P['soleil']*soleil;a=S.matrix_world.to_quaternion()@Vector((0,0,1)) if S else d
+    t=radians(tourner) if tourner is not None else atan2(a.y,a.x)-atan2(d.y,d.x);d=Matrix.Rotation(t,3,'Z')@d
+    k=pi/(.74*(float(E@P['lum'])+P['ciel']))*2**exposition
+    for o in V:o['ciel']='avant';_piloter(o,'hide_render','v',s);_piloter(o,'hide_viewport','v',s)
+    m=max(E)
+    if m>0:l=bpy.data.lights.new('Soleil HDRI','SUN');l.energy=k*m;l.color=[c/m for c in E];l.angle=S.data.angle if S else .07;o=bpy.data.objects.new('Soleil HDRI',l);o['ciel']='soleil';s.collection.objects.link(o);o.rotation_euler=d.to_track_quat('Z','Y').to_euler();o.location=d*10;_piloter(o,'hide_render','1-v',s);_piloter(o,'hide_viewport','1-v',s)
+    n=w.copy() if w else bpy.data.worlds.new('Monde');n.name='Ciel HDRI';n['ciel']=os.path.basename(f);n['monde']=w;s.world=n;n.use_nodes=True;T=n.node_tree;A=lambda ty,**q:(lambda x:([setattr(x,a_,b_) for a_,b_ in q.items()],x)[1])(T.nodes.new(ty));J=T.links.new
+    so=T.get_output_node('ALL') or A('ShaderNodeOutputWorld');av=so.inputs['Surface'].links[0].from_socket if so.inputs['Surface'].links else A('ShaderNodeBackground').outputs[0]
+    g=A('ShaderNodeTexCoord');mp=A('ShaderNodeMapping');mp.inputs['Rotation'].default_value=(0,0,-t);im=A('ShaderNodeTexEnvironment',image=i);hs=A('ShaderNodeSeparateColor',mode='HSV');pl=A('ShaderNodeMath',operation='MINIMUM',label='Sans le disque du soleil');pl.inputs[1].default_value=P['plafond'];rg=A('ShaderNodeCombineColor',mode='HSV')   # plafonne la valeur, garde la teinte
+    bg=A('ShaderNodeBackground');bg.inputs[1].default_value=k;J(g.outputs['Generated'],mp.inputs[0]);J(mp.outputs[0],im.inputs[0]);J(im.outputs[0],hs.inputs[0]);J(hs.outputs[2],pl.inputs[0]);J(hs.outputs[0],rg.inputs[0]);J(hs.outputs[1],rg.inputs[1]);J(pl.outputs[0],rg.inputs[2]);J(rg.outputs[0],bg.inputs[0]);r=bg.outputs[0]
+    if not fond:mx=A('ShaderNodeMixShader',label='Fond inchangé');J(A('ShaderNodeLightPath').outputs['Is Camera Ray'],mx.inputs[0]);J(r,mx.inputs[1]);J(av,mx.inputs[2]);r=mx.outputs[0]
+    mx=A('ShaderNodeMixShader',label=CIEL);J(av,mx.inputs[1]);J(r,mx.inputs[2]);J(mx.outputs[0],so.inputs['Surface']);_piloter(mx.inputs[0],'default_value','v',s)
+    for q,x in enumerate((g,mp,im,hs,pl,rg,bg)):x.location=(-1700+220*q,-400)
+    if OMBRES in s:ombres(s[OMBRES],s)                    # le nouveau soleil suit la même case
+    s.update_tag();return bpy.data.objects.get('Soleil HDRI')
+OMBRES='Ombres progressives'
+def ombres(oui=True,scene=None):
+    """Ombres portées dont le flou grandit avec la distance à l'objet (comme PCSS). À appeler quand les lampes sont posées,
+    et à rappeler si on en ajoute. Interrupteur : propriété de scène « Ombres progressives », ou ombres(False) / ombres(True).
+    La largeur du flou vient de la taille de la lampe : Angle pour un soleil, Rayon ou Taille pour les autres.
+    EEVEE recalcule l'ombre depuis un point différent de la lampe à chaque échantillon, et serre de lui-même la résolution près de la caméra."""
+    s=scene or bpy.context.scene;s[OMBRES]=bool(oui);s.id_properties_ui(OMBRES).update(description="Ombres nettes au contact, floues au loin, au bord stable. Décocher pour revoir les anciennes.");e=s.eevee
+    if oui:e.use_shadows=True;e.use_shadow_jitter_viewport=True   # sinon la vue 3D garde les anciennes ombres
+    for l in {o.data for o in s.objects if o.type=='LIGHT'}:
+        if 'ombres' in l:continue
+        l['ombres']=1
+        for p,n in(('use_shadow',1),('use_shadow_jitter',1),     # toutes les lampes projettent une ombre
+                   ('shadow_jitter_overblur',3),                 # fond les 32 ombres superposées ; plus haut, le bord tremble
+                   ('shadow_filter_radius',0),                   # ce filtre élargissait le contact et suivait la grille : bord instable, lumière sous les objets
+                   ('shadow_maximum_resolution',.00025)):        # 0,25 mm au lieu de 1 : ne joue qu'en gros plan
+            a=getattr(l,p);_piloter(l,p,'max(v,%d)'%a if isinstance(a,bool) else '%r+v*%r'%(a,n-a),s,OMBRES)
+    m=[o.name for o in s.objects if o.type=='MESH' and not o.visible_shadow and not o.hide_render]
+    if m:print('ombres() : ces objets ne projettent pas d\'ombre (Propriétés d\'objet > Visibilité > Ombre) :',m)
+    s.update_tag()
+PLANS=('miroir','marbre','verre','vitre','écran','céramique','glace')   # assez lisses pour une sonde plane ; l'eau et le parquet se contentent de la trace à l'écran
+def _tracer(e):o=e.ray_tracing_options;e.ray_tracing_method='SCREEN';o.trace_max_roughness=.5;o.resolution_scale='2'
+def _anime(o):
+    while o:
+        a=o.animation_data
+        if o.constraints or a and(a.action or a.nla_tracks or a.drivers) or o.parent_type=='BONE':return True
+        o=o.parent
+    return False
+def _surfaces(s):
+    """Plans lisses d'au moins 0,25 m² : faces coplanaires réunies, d'un objet à l'autre si rien ne bouge. Rectangle dans le repère de l'objet porteur."""
+    import numpy as np
+    G={}
+    for o in s.objects:
+        if o.type!='MESH' or o.hide_render or any(m.type=='ARMATURE' for m in o.modifiers):continue
+        Q={i:c for i,x in enumerate(o.material_slots) if x.material and ' brillance ' in x.material.name for c in PLANS if x.material.name.split(' brillance ')[1].startswith(c)}
+        if not Q:continue
+        d=o.data;n=len(d.polygons);L=lambda c,a,k,t=np.float32:(lambda x:(c.foreach_get(a,x),x)[1])(np.empty(len(c)*k,t));mi=L(d.polygons,'material_index',1,np.int32);z=np.isin(mi,list(Q))
+        if not z.any():continue
+        bouge=_anime(o);M=np.array(Matrix() if bouge else o.matrix_world);S=np.array(o.matrix_world.to_scale()) if bouge else np.ones(3);co=(np.c_[L(d.vertices,'co',3).reshape(-1,3),np.ones(len(d.vertices))]@M.T)[:,:3]*S
+        N=L(d.polygons,'normal',3).reshape(-1,3)@np.linalg.inv(M[:3,:3])/S;N/=np.linalg.norm(N,axis=1)[:,None]+1e-12;A=L(d.polygons,'area',1)*abs(np.linalg.det(M[:3,:3])*S.prod())**(2/3)
+        vi=L(d.loops,'vertex_index',1,np.int32);deb=L(d.polygons,'loop_start',1,np.int32);tot=L(d.polygons,'loop_total',1,np.int32)
+        for f in np.nonzero(z)[0]:p=co[vi[deb[f]:deb[f]+tot[f]]];G.setdefault((o if bouge else None,*(np.round(N[f],2)+0.)),[]).append((float(p.mean(0)@N[f]),float(A[f]),p,N[f],Q[mi[f]]))
+    R=[]
+    for (o,*_),F in G.items():
+        F.sort(key=lambda x:x[0]);c=[0]+[i for i in range(1,len(F)) if F[i][0]-F[i-1][0]>.02]+[len(F)]
+        for a,b in zip(c,c[1:]):
+            F_=F[a:b];aire=sum(x[1] for x in F_)
+            if aire<.25:continue
+            n=Vector(F_[0][3]);u=(Vector((0,0,1)).cross(n) if abs(n.z)<.99 else Vector((1,0,0))).normalized();v=n.cross(u);P=np.concatenate([x[2] for x in F_]);x,y=P@np.array(u),P@np.array(v)
+            R.append(dict(porteur=o,n=n,u=u,v=v,c=u*float(x.min()+x.max())/2+v*float(y.min()+y.max())/2+n*F_[-1][0],l=float(np.ptp(x)),h=float(np.ptp(y)),aire=aire,genre=max(F_,key=lambda x:x[1])[4]))
+    return R
+def _vue(s,p):
+    """Part de l'image qu'occupe un plan, et part de lumière qu'il y reflète (Fresnel). 0 s'il est hors champ ou vu de dos."""
+    import numpy as np
+    k=s.camera;W=p['porteur'].matrix_world.normalized() if p['porteur'] else Matrix();c,u,v,n=W@p['c'],W.to_3x3()@p['u'],W.to_3x3()@p['v'],W.to_3x3()@p['n'];g=(np.arange(60)+.5)/60-.5;a,b=np.meshgrid(g*p['l'],g*p['h']);X=np.array(c)+a.reshape(-1,1)*np.array(u)+b.reshape(-1,1)*np.array(v)
+    I=k.matrix_world.normalized().inverted();x=X@np.array(I.to_3x3()).T+np.array(I.translation);F=k.data.view_frame(scene=s);e=Vector(k.matrix_world.translation);D=np.array(e)-X;r=np.linalg.norm(D,axis=1);cs=D@np.array(n)/r;z=-x[:,2]
+    if k.data.type!='PERSP':return 1.,1.                          # caméra sans perspective : on garde le plan
+    fx=[q.x/-q.z for q in F];fy=[q.y/-q.z for q in F];ok=(z>.05)&(cs>0);z=np.where(ok,z,1);ok&=(x[:,0]/z>min(fx))&(x[:,0]/z<max(fx))&(x[:,1]/z>min(fy))&(x[:,1]/z<max(fy))
+    if not ok.any():return 0.,0.
+    q=(p['aire']/3600*cs*r/z**3)[ok];q*=min(1,(max(fx)-min(fx))*(max(fy)-min(fy))/q.sum());t=1/((max(fx)-min(fx))*(max(fy)-min(fy)));return float(q.sum()*t),float((q*(.9 if p['genre']=='miroir' else .04+.96*(1-cs[ok])**5)).sum()*t)
+def reflets(oui=True,scene=None,sondes=2):
+    """Vrai reflet de la scène sur les surfaces lisses, sous EEVEE. À appeler quand la caméra est posée, et à rappeler si elle ou le décor change.
+    Partout : reflet tracé à l'écran en demi-résolution, déformé par la normal map, flouté par la roughness, dosé par Fresnel.
+    En plus, les plans très lisses qui comptent le plus dans l'image (sol de marbre, miroir, vitre) reçoivent une sonde plane, qui voit aussi hors cadre.
+    Chaque sonde redessine la scène : « sondes » en fixe le nombre maximum, et elles s'éteignent quand leur surface sort du champ.
+    reflets(False) rend l'image d'avant. La case « Reflets de la scène » coupe seulement les sondes et le miroir : Blender ne permet pas d'y relier la trace."""
+    s=scene or bpy.context.scene;e=s.eevee;o=e.ray_tracing_options
+    for x in [x for x in s.objects if x.get('reflet')]:d=x.data;bpy.data.objects.remove(x);bpy.data.lightprobes.remove(d)
+    if not oui:
+        if 'reflets avant' in s:a=s['reflets avant'];e.use_raytracing=bool(a['trace']);e.ray_tracing_method=a['methode'];o.trace_max_roughness=a['seuil'];o.resolution_scale=a['resolution'];e.fast_gi_distance=a['rayon'];del s['reflets avant']
+        s[REFLETS]=False;s.update_tag();return []
+    if 'reflets avant' not in s:s['reflets avant']=dict(trace=e.use_raytracing,methode=e.ray_tracing_method,seuil=o.trace_max_roughness,resolution=o.resolution_scale,rayon=e.fast_gi_distance)
+    s[REFLETS]=True;s.id_properties_ui(REFLETS).update(description="Sondes planes et miroir. Pour revoir tout le rendu d'avant : reflets(False) ; ou à la main, Raytracing : Method = Light Probe et Max Roughness = 0.")
+    if not s['reflets avant']['trace']:occlusion(False,s)   # moteur allumé pour les reflets seuls, sans ajouter d'occlusion
+    _tracer(e);R=[]
+    if sondes and s.camera:
+        bpy.context.view_layer.update();P=_surfaces(s);im=s.frame_current;fixe=not(_anime(s.camera) or s.camera.data.animation_data or any(m.camera for m in s.timeline_markers) or any(p['porteur'] for p in P))
+        pas=max(1,(s.frame_end-s.frame_start)//60);T=[im] if fixe or not P else sorted({*range(s.frame_start,s.frame_end+1,pas),s.frame_end});V=[]
+        for t in T:
+            if not fixe:s.frame_set(t)
+            V.append([_vue(s,p) for p in P])
+        if not fixe:s.frame_set(im)
+        for p,vu in zip(P,zip(*V)):p['image']=max(x[0] for x in vu);p['poids']=max(x[1] for x in vu);p['vu']=[x[0]>0 for x in vu]
+        for p in sorted((p for p in P if p['poids']>=.004),key=lambda p:-p['poids'])[:sondes]:
+            J=[]                                              # images où la surface est dans le champ, avec une marge
+            for t,x in zip(T,p['vu']):
+                if x:J=J[:-1]+[(J[-1][0],t+pas)] if J and t-pas<=J[-1][1] else J+[(t-pas,t+pas)]
+            while len(J)>6:i=min(range(1,len(J)),key=lambda i:J[i][0]-J[i-1][1]);J[i-1:i+1]=[(J[i-1][0],J[i][1])]
+            d=bpy.data.lightprobes.new('Reflet '+p['genre'],'PLANE');d.influence_distance=.05;x=bpy.data.objects.new(d.name,d);x['reflet']=1;s.collection.objects.link(x)
+            m=Matrix((p['u'],p['v'],p['n'])).transposed().to_4x4();m.translation=p['c']+p['n']*.005
+            if p['porteur']:x.parent=p['porteur'];x.matrix_parent_inverse=Matrix.Diagonal((*(1/k for k in p['porteur'].matrix_world.to_scale()),1))
+            x.matrix_basis=m@Matrix.Diagonal((p['l']/2,p['h']/2,1,1));q='not v' if fixe or all(p['vu']) else 'not(v and('+' or '.join('%d<=frame<=%d'%j for j in J)+'))'
+            _piloter(x,'hide_render',q,s,REFLETS);_piloter(x,'hide_viewport',q,s,REFLETS);x['image']=p['image'];x['poids']=p['poids'];R.append(x)
+        s['reflets plans']=' | '.join('%s %.2f m2, %.1f %% de l\'image, poids %.4f'%(p['genre'],p['aire'],100*p['image'],p['poids']) for p in sorted(P,key=lambda p:-p['poids'])[:8])
+    s.update_tag();return R
 def _charger(nom):
     if nom not in INDEX:raise KeyError(f"« {nom} » absent. Proches : {chercher(nom[:4])[:8]}")
     if nom in _m:
         try:_m[nom].name;return _m[nom]
         except ReferenceError:pass
-    avant=set(bpy.data.materials)
+    avant=set(bpy.data.materials);ga=set(bpy.data.node_groups);ia=set(bpy.data.images)
     with bpy.data.libraries.load(os.path.join(DOSSIER,INDEX[nom]['fichier'])) as(a,b):b.collections=[nom]
     c=b.collections[0];c.asset_clear()
     for m in set(bpy.data.materials)-avant:      # une seule copie de chaque matière
         base=m.name.split('.')[0]
         if base!=m.name and base in bpy.data.materials:m.user_remap(bpy.data.materials[base]);bpy.data.materials.remove(m)
+    for g in set(bpy.data.node_groups)-ga:        # des groupes d'usure, de relief et de brillance
+        base=g.name.split('.')[0]
+        if base!=g.name and base in bpy.data.node_groups:g.user_remap(bpy.data.node_groups[base]);bpy.data.node_groups.remove(g)
+    for i in set(bpy.data.images)-ia:             # et des cartes
+        base=i.name.split('.')[0]
+        if base!=i.name and base.startswith(('relief_','brillance_')) and base in bpy.data.images:i.user_remap(bpy.data.images[base]);bpy.data.images.remove(i)
+    M=[m.name for o in c.objects if o.type=='MESH' for m in o.data.materials if m]
+    if RELIEF not in bpy.context.scene and any(' relief ' in m for m in M):bpy.context.scene[RELIEF]=True
+    if USURE not in bpy.context.scene and any(' usure ' in m for m in M):usure()
+    if BRILLANCE not in bpy.context.scene and any(' brillance ' in m for m in M):bpy.context.scene[BRILLANCE]=True
+    e=bpy.context.scene.eevee
+    if not e.use_raytracing and e.fast_gi_method!='AMBIENT_OCCLUSION_ONLY':occlusion()   # une seule fois : ni rallumée si on l'a coupée, ni imposée à un raytracing déjà réglé
     _m[nom]=c;return c
 def prendre(nom,loc=(0,0,0),rz=0,s=1,collection=None):
     c=_charger(nom);dest=collection or bpy.context.scene.collection;cop={}

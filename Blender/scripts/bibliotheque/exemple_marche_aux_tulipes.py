@@ -17,5 +17,8 @@ S.render.engine='CYCLES';S.cycles.samples=20;S.cycles.use_denoising=True;S.cycle
 W=bpy.data.worlds.new('M');S.world=W;W.use_nodes=True;bg=next(x for x in W.node_tree.nodes if x.type=='BACKGROUND');bg.inputs[0].default_value=lin('9AD3EE');bg.inputs[1].default_value=.8
 l=bpy.data.lights.new('S','SUN');l.energy=3;l.angle=radians(4);l.color=(1,.93,.82);o=bpy.data.objects.new('S',l);C.objects.link(o);o.rotation_euler=Vector((.5,.72,-.8)).to_track_quat('-Z','Y').to_euler()
 c=bpy.data.cameras.new('C');k=bpy.data.objects.new('C',c);C.objects.link(k);S.camera=k;c.lens=33;c.sensor_fit='VERTICAL';c.sensor_height=24;k.location=(-1.6,-10.5,3.6);k.rotation_euler=(Vector((.1,4,3.2))-k.location).to_track_quat('-Z','Y').to_euler()
+eclairage()   # image HDRI à la place du ciel uni, soleil recalé dessus ; eclairage(False) pour comparer
+ombres()      # sous EEVEE : nettes au contact, floues au loin ; ombres(False) pour comparer
+reflets()     # sous EEVEE : vrai reflet de la scène dans les vitres et l'eau, une fois la caméra posée ; reflets(False) pour comparer
 print('objets',len(bpy.data.objects),'matières',len(bpy.data.materials))
 for f in(30,40):S.frame_set(f);S.render.filepath=f'//demo_{f}.png';bpy.ops.render.render(write_still=True)
