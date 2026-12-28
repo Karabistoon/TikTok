@@ -81,6 +81,11 @@ Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/
 ```
 
+## Vidéo
+![[ep01_vasa.mp4]]
+
+Fichier local (`Rendus/`), absent de GitHub.
+
 ## Fabrication
 ![[apercu.jpg]]
 
