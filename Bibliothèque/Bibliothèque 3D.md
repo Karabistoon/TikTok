@@ -205,3 +205,9 @@ Les autres effets sont déjà dans les objets. Avec tout, une image de 1080 × 1
 
 ## Ajouter un objet
 L'écrire dans `Blender/scripts/bibliotheque/`, lancer `construire.py` sur ce dossier avec le nom de la catégorie, puis `planches.py`.
+
+Pour ajouter ou remplacer quelques objets sans tout reconstruire :
+
+```
+blender -b -P Blender/scripts/bibliotheque/ajouter.py -- Bibliothèque "Camion plateau"
+```

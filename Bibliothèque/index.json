@@ -459,100 +459,6 @@
   ],
   "vignette": "fille.png"
  },
- "_animations": {
-  "Perso_Acclame": {
-   "fichier": "personnages.blend",
-   "images": 16
-  },
-  "Perso_Allongé": {
-   "fichier": "personnages.blend",
-   "images": 72
-  },
-  "Perso_Assis": {
-   "fichier": "personnages.blend",
-   "images": 72
-  },
-  "Perso_Colère": {
-   "fichier": "personnages.blend",
-   "images": 16
-  },
-  "Perso_Course": {
-   "fichier": "personnages.blend",
-   "images": 14
-  },
-  "Perso_Danse": {
-   "fichier": "personnages.blend",
-   "images": 24
-  },
-  "Perso_Marche": {
-   "fichier": "personnages.blend",
-   "images": 24
-  },
-  "Perso_Panique": {
-   "fichier": "personnages.blend",
-   "images": 12
-  },
-  "Perso_Parle": {
-   "fichier": "personnages.blend",
-   "images": 48
-  },
-  "Perso_Pointe": {
-   "fichier": "personnages.blend",
-   "images": 48
-  },
-  "Perso_Repos": {
-   "fichier": "personnages.blend",
-   "images": 72
-  },
-  "Perso_Réfléchit": {
-   "fichier": "personnages.blend",
-   "images": 72
-  },
-  "Perso_Salue": {
-   "fichier": "personnages.blend",
-   "images": 24
-  },
-  "Perso_Triste": {
-   "fichier": "personnages.blend",
-   "images": 72
-  },
-  "Oiseau_Course": {
-   "fichier": "animaux.blend",
-   "images": 12
-  },
-  "Oiseau_Marche": {
-   "fichier": "animaux.blend",
-   "images": 20
-  },
-  "Oiseau_Picore": {
-   "fichier": "animaux.blend",
-   "images": 36
-  },
-  "Oiseau_Repos": {
-   "fichier": "animaux.blend",
-   "images": 72
-  },
-  "Oiseau_Vole": {
-   "fichier": "animaux.blend",
-   "images": 12
-  },
-  "Quadrupède_Broute": {
-   "fichier": "animaux.blend",
-   "images": 72
-  },
-  "Quadrupède_Galop": {
-   "fichier": "animaux.blend",
-   "images": 14
-  },
-  "Quadrupède_Marche": {
-   "fichier": "animaux.blend",
-   "images": 28
-  },
-  "Quadrupède_Repos": {
-   "fichier": "animaux.blend",
-   "images": 72
-  }
- },
  "Cheval brun": {
   "fichier": "animaux.blend",
   "categorie": "Animaux",
@@ -3142,5 +3048,139 @@
    1.74
   ],
   "vignette": "bateau-en-silhouette.png"
+ },
+ "Clôture grillagée": {
+  "fichier": "mobilier.blend",
+  "categorie": "Mobilier",
+  "taille": [
+   4.06,
+   0.13,
+   1.82
+  ],
+  "vignette": "cloture-grillagee.png"
+ },
+ "Camion plateau": {
+  "fichier": "vehicules.blend",
+  "categorie": "Véhicules",
+  "taille": [
+   1.54,
+   4.16,
+   1.58
+  ],
+  "vignette": "camion-plateau.png"
+ },
+ "Mitrailleuse 1930": {
+  "fichier": "accessoires.blend",
+  "categorie": "Accessoires",
+  "taille": [
+   0.78,
+   2.16,
+   1.14
+  ],
+  "vignette": "mitrailleuse-1930.png"
+ },
+ "Tas de douilles": {
+  "fichier": "accessoires.blend",
+  "categorie": "Accessoires",
+  "taille": [
+   1.37,
+   1.14,
+   0.65
+  ],
+  "vignette": "tas-de-douilles.png"
+ },
+ "_animations": {
+  "Perso_Acclame": {
+   "fichier": "personnages.blend",
+   "images": 16
+  },
+  "Perso_Allongé": {
+   "fichier": "personnages.blend",
+   "images": 72
+  },
+  "Perso_Assis": {
+   "fichier": "personnages.blend",
+   "images": 72
+  },
+  "Perso_Colère": {
+   "fichier": "personnages.blend",
+   "images": 16
+  },
+  "Perso_Course": {
+   "fichier": "personnages.blend",
+   "images": 14
+  },
+  "Perso_Danse": {
+   "fichier": "personnages.blend",
+   "images": 24
+  },
+  "Perso_Marche": {
+   "fichier": "personnages.blend",
+   "images": 24
+  },
+  "Perso_Panique": {
+   "fichier": "personnages.blend",
+   "images": 12
+  },
+  "Perso_Parle": {
+   "fichier": "personnages.blend",
+   "images": 48
+  },
+  "Perso_Pointe": {
+   "fichier": "personnages.blend",
+   "images": 48
+  },
+  "Perso_Repos": {
+   "fichier": "personnages.blend",
+   "images": 72
+  },
+  "Perso_Réfléchit": {
+   "fichier": "personnages.blend",
+   "images": 72
+  },
+  "Perso_Salue": {
+   "fichier": "personnages.blend",
+   "images": 24
+  },
+  "Perso_Triste": {
+   "fichier": "personnages.blend",
+   "images": 72
+  },
+  "Oiseau_Course": {
+   "fichier": "animaux.blend",
+   "images": 12
+  },
+  "Oiseau_Marche": {
+   "fichier": "animaux.blend",
+   "images": 20
+  },
+  "Oiseau_Picore": {
+   "fichier": "animaux.blend",
+   "images": 36
+  },
+  "Oiseau_Repos": {
+   "fichier": "animaux.blend",
+   "images": 72
+  },
+  "Oiseau_Vole": {
+   "fichier": "animaux.blend",
+   "images": 12
+  },
+  "Quadrupède_Broute": {
+   "fichier": "animaux.blend",
+   "images": 72
+  },
+  "Quadrupède_Galop": {
+   "fichier": "animaux.blend",
+   "images": 14
+  },
+  "Quadrupède_Marche": {
+   "fichier": "animaux.blend",
+   "images": 28
+  },
+  "Quadrupède_Repos": {
+   "fichier": "animaux.blend",
+   "images": 72
+  }
  }
 }

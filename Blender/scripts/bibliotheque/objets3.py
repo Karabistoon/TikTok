@@ -285,3 +285,37 @@ def _():
     g=R(7);[box((0,-1.8+.3*i,.55),(1.5,.27,.07),g.choice(['boisc','boisc2']),.01) for i in range(13)];[tub([(s*.72,y,-.5),(s*.72,y,.85)],.07,'brun') for s in(1,-1) for y in(-1.6,0,1.6)]
 @O(C_,'Bateau en silhouette')
 def _():pri([(-1.2,.35),(1.2,.35),(.95,0),(-.95,0)],.2,'sombre');tub([(0,0,.3),(0,0,1.7)],.035,'sombre');pri([(.05,.5),(.85,.5),(.05,1.65)],.03,'creme');pri([(-.05,.5),(-.6,.5),(-.05,1.45)],.03,'creme')
+# ---------- épisode 2, la guerre des émeus
+C_='Accessoires'
+@O(C_,'Mitrailleuse 1930')
+def _():   # type Lewis : gros manchon, chargeur plat en camembert ; sur trépied, canon vers -Y, poignée à hauteur de main
+    z=.92
+    cyl((0,-.10,z),.088,1.02,'fer',(90,0,0),20);[tore((0,y,z),.090,.012,'noirc',(90,0,0),20,6) for y in(-.32,-.62,-.92)];rev([(.05,0),(.05,.10),(.085,.20),(.060,.20),(.035,.05)],'noirc',(0,-1.10,z),(90,0,0),18)
+    box((0,.12,z),(.13,.52,.17),'acier',.02);cyl((0,.02,z+.095),.255,.085,'noirc',seg=28);cyl((0,.02,z+.175),.075,.035,'acier',seg=16);[box((.165*cos(a),.02+.165*sin(a),z+.182),(.13,.022,.012),'fer',.003,(0,0,a*57.2958)) for a in[2*pi*i/10 for i in range(10)]]
+    with at((0,0,0),(0,0,90)):pri([(.36,z-.07),(.36,z+.07),(.62,z+.05),(.86,z+.03),(.86,z-.15),(.60,z-.09)],.085,'bois2',bev=.02)
+    tub([(0,.22,z-.08),(0,.27,z-.22)],.032,'bois2');tub([(0,-1.02,z+.09),(0,-1.02,z+.15)],.012,'noirc',seg=6)
+    cyl((0,-.12,z-.22),.055,.15,'fer');[tub([(0,-.12,z-.16),(x,y,.02)],.028,'fer') for x,y in((-.36,-.48),(.36,-.48),(0,.46))]
+C_='Mobilier'
+@O(C_,'Clôture grillagée')
+def _():   # 4 m, se répète bout à bout ; le premier poteau seulement, le suivant vient du tronçon d'à côté
+    for x in(-2,0):tub([(x,.03,0),(x,.03,1.72)],.055,'brun2',.048);
+    for z in(.10,.42,.74,1.06,1.38,1.62):tub([(-2+.5*i,-.03,z-.012*sin(pi*(i%4)/4)) for i in range(9)],.013 if z not in(.10,1.62) else .019,'metal',seg=5,rond=False)
+    for i in range(20):tub([(-1.9+.2*i,-.03,.10),(-1.9+.2*i,-.03,1.62)],.0105,'metal',seg=4,rond=False)
+C_='Véhicules'
+@O(C_,'Camion plateau')
+def _():   # cabine ouverte, volant à droite (Australie), plateau à ridelles basses
+    box((0,.2,.62),(1.1,3.8,.18),'noirc');box((0,-1.45,1.0),(1.0,.9,.62),'olive',.06);[box((s*.505,-1.45,.98+.11*k),(.02,.62,.045),'noirc',.005) for s in(1,-1) for k in(-1,0,1)];box((0,-1.91,1.0),(.72,.05,.46),'noirc',.01);[box((-.27+.135*k,-1.94,1.0),(.05,.03,.42),'olive',.008) for k in range(5)]
+    box((0,-.62,.78),(1.22,.86,.10),'noirc',.02);box((0,-1.0,1.12),(1.22,.09,.56),'olive',.03);[box((s*.60,-.62,1.02),(.05,.80,.42),'olive',.02) for s in(1,-1)];box((0,-.17,1.12),(1.22,.08,.60),'olive',.03);box((0,-.36,.98),(1.06,.30,.16),'brun',.05)
+    tub([(-.22,-.96,1.24),(-.22,-.80,1.40)],.022,'noirc');tore((-.22,-.79,1.41),.19,.024,'noirc',(-48,0,0),24,8);[tub([(-.22,-.79,1.41),(-.22+.18*cos(a),-.79+.18*sin(a)*cos(rad(48)),1.41-.18*sin(a)*sin(rad(48)))],.012,'noirc',seg=6) for a in(pi/2,pi/2+2.094,pi/2+4.189)]
+    box((0,.98,.80),(1.40,2.24,.10),'bois2',.015);[box((-.60+.2*k,.98,.856),(.185,2.20,.02),('bois','bois2')[k%2],.005) for k in range(7)];[box((s*.69,.98,1.00),(.05,2.24,.32),'olive',.015) for s in(1,-1)];[box((0,y,1.00),(1.36,.05,.32),'olive',.015) for y in(-.12,2.08)]
+    [pneu(s*.58,y,.38,.24) for s in(1,-1) for y in(-1.4,.6,1.45)];[cyl((s*.38,-1.90,1.12),.11,.06,'lumiere',(90,0,0)) for s in(1,-1)];[box((s*.62,-1.42,.86),(.30,.86,.05),'olive',.02) for s in(1,-1)];box((0,-2.02,.66),(1.2,.07,.14),'noirc',.02)
+C_='Accessoires'
+@O(C_,'Tas de douilles')
+def _():   # 260 étuis vides, col resserré
+    from mathutils import Matrix,Vector,Euler
+    g=R(2);n=260;K=8;P=[];F=[]
+    for i in range(n):
+        q=(i/n)**.5;a=g.uniform(0,2*pi);d=.62*q*g.uniform(.85,1.05);M=Matrix.Translation((d*cos(a),.8*d*sin(a),.03+.62*(1-q)*g.uniform(.75,1)))@Euler((pi/2+g.uniform(-.5,.5),g.uniform(-.4,.4),g.uniform(0,6.28))).to_matrix().to_4x4();b=len(P)
+        for k,z in((1,-.085),(1,.026),(.72,.048),(.72,.085)):P+=[tuple(M@Vector((.03*k*cos(2*pi*j/K),.03*k*sin(2*pi*j/K),z))) for j in range(K)]
+        F+=[(b+s*K+j,b+s*K+(j+1)%K,b+(s+1)*K+(j+1)%K,b+(s+1)*K+j) for s in range(3) for j in range(K)]+[tuple(b+j for j in reversed(range(K))),tuple(b+3*K+j for j in range(K))]
+    poly(P,F,'dore')

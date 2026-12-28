@@ -10,7 +10,7 @@ LARGEUR=.012      # largeur du chanfrein, en part de la plus grande dimension
 MAXI=.02          # et jamais plus de 2 cm
 FLOTTENT=('Crâne','Poisson','Poulet rôti',"Pièce d'or",'Médaille','Mégaphone','Parchemin','Journal','Boussole','Clé')
 JOINTS={'Sol en parquet':('B_joint bois',(.035,.018,.010,1),-.03),'Sol en damier':('B_joint marbre',(.10,.095,.085,1),-.03)}   # sous les lames, on voyait le vide
-SANS=('Barbelés','Blé',"Touffe d'herbe",'Sol en herbe','Flamme','Éclair')   # trop fins : le chanfrein les mangerait
+SANS=('Barbelés','Clôture grillagée','Blé',"Touffe d'herbe",'Sol en herbe','Flamme','Éclair')   # trop fins : le chanfrein les mangerait
 def _ilots(b):
     vu=set()
     for f in b.faces:

@@ -1,6 +1,6 @@
 # Catalogue
 
-305 objets et 23 animations. Le mode d'emploi est dans [[Bibliothèque 3D]].
+309 objets et 23 animations. Le mode d'emploi est dans [[Bibliothèque 3D]].
 
 ## Personnages (46)
 ![[planche_personnages.jpg]]
@@ -17,25 +17,25 @@ Cheval brun, Cheval blanc, Vache, Cochon, Mouton, Chèvre, Chien, Chat, Rat, Él
 
 Maison à colombages, Taverne, Maison à pignon brique, Maison à pignon jaune, Maison à pignon bleue, Chaumière, Grange, Église, Mur de rempart, Tour de château, Porte de château, Château, Moulin à vent, Temple grec, Pyramide, Obélisque, Arc de triomphe, Phare, Usine, Immeuble parisien, Gratte-ciel, Banque, Tribunal, Tente de campagne, Chapiteau rayé, Puits, Pont de pierre, Kiosque, Pagode
 
-## Mobilier (36)
+## Mobilier (37)
 ![[planche_mobilier.jpg]]
 
-Table, Table ronde, Table de banquet, Chaise, Tabouret, Banc, Banc public, Trône, Lit, Lit à baldaquin, Armoire, Bibliothèque, Bureau, Coffre au trésor, Coffre fermé, Tonneau, Caisse, Lustre, Chandelier, Cheminée, Tapis rouge, Tableau encadré, Miroir, Pupitre, Barre des témoins, Tribune du juge, Scène de théâtre, Podium, Étal de marché, Horloge comtoise, Statue sur socle, Colonne, Lampadaire, Barrière en bois, Barbelés, Sacs de sable
+Table, Table ronde, Table de banquet, Chaise, Tabouret, Banc, Banc public, Trône, Lit, Lit à baldaquin, Armoire, Bibliothèque, Bureau, Coffre au trésor, Coffre fermé, Tonneau, Caisse, Lustre, Chandelier, Cheminée, Tapis rouge, Tableau encadré, Miroir, Pupitre, Barre des témoins, Tribune du juge, Scène de théâtre, Podium, Étal de marché, Horloge comtoise, Statue sur socle, Colonne, Lampadaire, Barrière en bois, Barbelés, Sacs de sable, Clôture grillagée
 
-## Véhicules (20)
+## Véhicules (21)
 ![[planche_vehicules.jpg]]
 
-Charrette, Carrosse, Barque, Drakkar, Galère antique, Voilier marchand, Paquebot, Locomotive à vapeur, Wagon, Rails, Voiture 1920, Voiture moderne, Camion militaire, Biplan, Montgolfière, Dirigeable, Fusée, Vélo, Canon, Vasa
+Charrette, Carrosse, Barque, Drakkar, Galère antique, Voilier marchand, Paquebot, Locomotive à vapeur, Wagon, Rails, Voiture 1920, Voiture moderne, Camion militaire, Biplan, Montgolfière, Dirigeable, Fusée, Vélo, Canon, Vasa, Camion plateau
 
 ## Nature (41)
 ![[planche_nature.jpg]]
 
 Chêne, Bouleau, Arbre d'automne, Sapin, Sapin enneigé, Palmier, Eucalyptus, Arbre mort, Buisson, Buisson fleuri, Haie, Touffe d'herbe, Tulipe rouge, Tulipe jaune, Tulipe violette, Tulipe flammée, Champ de tulipes, Bulbe de tulipe, Marguerite, Tournesol, Champignon, Cactus, Blé, Rocher, Gros rocher, Cailloux, Montagne enneigée, Colline, Volcan, Nuage, Nuage long, Nuage d'orage, Soleil, Croissant de lune, Étoile, Feu de camp, Flamme, Fumée, Éclair, Vague, Iceberg
 
-## Accessoires (70)
+## Accessoires (72)
 ![[planche_accessoires.jpg]]
 
-Livre fermé, Livre ouvert, Pile de livres, Parchemin, Lettre scellée, Plume et encrier, Pièce d'or, Tas de pièces, Sac d'or, Lingots, Couronne, Épée, Bouclier, Lance, Boulets de canon, Hache, Marteau, Pelle, Maillet de juge, Balance de la justice, Lanterne, Torche, Bougie, Clé, Cadenas, Globe terrestre, Longue-vue, Boussole, Carte au trésor, Sablier, Loupe, Médaille, Trophée, Journal, Panier de pommes, Pain, Baguettes, Fromage, Poulet rôti, Poisson, Chope de bière, Bouteille, Calice, Assiette et couverts, Tambour, Trompette, Luth, Cloche, Drapeau blanc, Drapeau rouge, Drapeau français, Bannière, Pancarte vierge, Panneau directionnel, Mégaphone, Téléphone à cadran, Smartphone, Ordinateur portable, Écran d'ordinateur, Appareil photo ancien, Valise, Parapluie, Crâne, Seau, Boulet de prisonnier, Bombe, Fiole, Microscope, Cage, Cadeau
+Livre fermé, Livre ouvert, Pile de livres, Parchemin, Lettre scellée, Plume et encrier, Pièce d'or, Tas de pièces, Sac d'or, Lingots, Couronne, Épée, Bouclier, Lance, Boulets de canon, Hache, Marteau, Pelle, Maillet de juge, Balance de la justice, Lanterne, Torche, Bougie, Clé, Cadenas, Globe terrestre, Longue-vue, Boussole, Carte au trésor, Sablier, Loupe, Médaille, Trophée, Journal, Panier de pommes, Pain, Baguettes, Fromage, Poulet rôti, Poisson, Chope de bière, Bouteille, Calice, Assiette et couverts, Tambour, Trompette, Luth, Cloche, Drapeau blanc, Drapeau rouge, Drapeau français, Bannière, Pancarte vierge, Panneau directionnel, Mégaphone, Téléphone à cadran, Smartphone, Ordinateur portable, Écran d'ordinateur, Appareil photo ancien, Valise, Parapluie, Crâne, Seau, Boulet de prisonnier, Bombe, Fiole, Microscope, Cage, Cadeau, Mitrailleuse 1930, Tas de douilles
 
 ## Symboles (27)
 ![[planche_symboles.jpg]]

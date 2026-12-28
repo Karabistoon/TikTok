@@ -8,7 +8,7 @@ mis_à_jour: 2026-12-28
 > Raconter des événements historiques vrais mais absurdes, qui parlent encore de nous.
 
 - [[Ligne éditoriale]] · [[Production]] · [[Mascotte]] · [[Bibliothèque 3D]] · [[Introduction]] · [[Idées d'épisodes]]
-- Épisode en cours : [[01 - Le Vasa]]
+- Épisodes en cours : [[01 - Le Vasa]] (à relire) · [[02 - La guerre des émeus]] (monté avec la voix de Rudy, à relire)
 
 ## Où on en est
 - [x] Direction choisie : événements historiques
@@ -21,7 +21,7 @@ mis_à_jour: 2026-12-28
 - [ ] Valider l'usure des surfaces, puis relancer le rendu de l'épisode 1
 - [ ] Regarder l'épisode 1 en entier et noter les retouches
 - [ ] Vérifier les conditions de la voix ElevenLabs, ajouter les sous-titres
-- [x] Bibliothèque 3D : 305 objets et 23 animations réutilisables
+- [x] Bibliothèque 3D : 309 objets et 23 animations réutilisables
 - [x] Usure à trois échelles sur 114 objets de la bibliothèque (même case à cocher)
 - [x] Relief des matières (normal maps) sur 205 objets de la bibliothèque, avec sa propre case à cocher
 - [x] Même usure et même relief sur Coucou (`coucou.blend`) ; les six scènes du Vasa ont encore l'ancien
@@ -35,6 +35,9 @@ mis_à_jour: 2026-12-28
 - [ ] Valider l'introduction commune (`Rendus/intro_apercu.mp4`), puis décider si l'épisode 1 l'adopte à la place de `1_voyage.blend`
 - [ ] Refaire les vignettes et les planches de la bibliothèque avec l'usure, le relief et la brillance
 - [ ] Publier l'épisode 1
+- [x] Épisode 2, la guerre des émeus : faits vérifiés, script validé, quinze plans rendus et montés (1 min 08), avec la phrase d'accroche avant l'introduction
+- [x] Épisode 2 : voix de Rudy enregistrée, plans et sous-titres calés sur ses mots (`caler_voix.py`)
+- [ ] Regarder l'épisode 2 en entier (`Rendus/ep02_emeus.mp4`) et noter les retouches
 
 ## Engagement
 Cinq épisodes dans ce format avant de changer de direction.

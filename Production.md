@@ -2,7 +2,7 @@
 
 1. Faits et sources
 2. Script, validé avant toute image
-3. Voix
+3. Voix, puis sa transcription : `caler_voix.py` en tire le début de chaque mot et raccourcit les blancs
 4. Scènes Blender, calées sur la voix. La première est toujours l'[[Introduction]] commune.
 5. Rendu sur le PC de jeu (Eevee, environ 0,25 s par image)
 6. Voix, musique et sous-titres
