@@ -1,6 +1,6 @@
 ---
 type: épisode
-statut: script validé, décors en cours
+statut: monté, à relire
 ---
 # 01 - Le Vasa
 
@@ -66,8 +66,18 @@ Le narrateur parle, Coucou répond seulement par des gestes.
 - [x] Le quai et le navire (`vasa_quai.blend`)
 - [x] Le pont, l'amiral et les trente marins (`vasa_pont.blend`)
 - [x] La mer et le navire qui se couche (`vasa_mer.blend`)
-- [ ] La salle d'enquête
-- [ ] L'épave, seuls les mâts dépassent
+- [x] La salle d'enquête
+- [x] L'épave, seuls les mâts dépassent
 
 ## Voix
-Essai du narrateur sur les cinq premières répliques : voix ElevenLabs « Antoine », ton calme et détaché. À valider.
+Narrateur : voix ElevenLabs « Antoine », ton calme et détaché. Validée.
+
+## Fabrication
+![[apercu.jpg]]
+
+Six scènes prêtes à rendre dans `Scènes/`, 94,5 s en tout, 24 images par seconde.
+
+1. `vasa_episode.py` construit et anime les scènes.
+2. `rendu_scenes.py`, placé à côté des `.blend`, les rend à la suite dans Blender (environ 7 minutes sur le PC de jeu).
+3. `vasa_son.py` assemble voix, bruitages et musique.
+4. ffmpeg met les six vidéos bout à bout avec le son.
