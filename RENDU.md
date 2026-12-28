@@ -40,3 +40,10 @@ Caméra : 30 mm, champ vertical de 44°, à 4 à 8 m du sujet, fixe. Captures da
 | Étape | Statut | Réglages | Temps quai / salle / portrait | Problèmes |
 |---|---|---|---|---|
 | 0. Audit | fait | cadrages, budget | 0,63 / 0,71 / 0,47 s | aucun |
+| 1. Modèles | fait | case « Arêtes adoucies », `aretes()` : chanfrein de 1,2 % de l'objet, 2 cm au plus, arêtes de plus de 70° (`modeles_bibliotheque.py`) | 0,67 / 0,72 / 0,53 s | effet discret ; voir la liste ci-dessous |
+
+## Ce qui manque aux modèles (étape 1)
+- **Aucun modèle téléchargé.** Les 305 objets forment déjà une famille cohérente, sans forme provisoire. Des modèles réalistes tout faits jureraient avec Coucou.
+- **Corrigé** : normales retournées sur 5 objets, faces nulles sur 3, vide visible entre les lames du parquet et les dalles du damier, 10 accessoires qui flottaient de 1 à 3 cm. Ces corrections ne dépendent pas de la case.
+- **Arêtes adoucies** sur 137 objets. Pas sur les personnages, les animaux ni Coucou : leurs arêtes vives sont cachées ou déjà arrondies.
+- **À refaire un jour, si un gros plan le demande** : contours à facettes visibles du Tambour, du Panier de pommes, de la Grande porte et de l'Arche ; coudes du Cactus ; anneaux du Dirigeable.

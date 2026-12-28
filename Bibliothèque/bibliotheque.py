@@ -6,6 +6,7 @@
     tenir(m, prendre('Tulipe rouge'))                 # met un objet dans la main
     aller(m, (0, 0, 0), (3, 0, 0), 1, 72)             # marche d'un point à un autre
     foule(['Paysan', 'Paysanne'], [(x, 2, 0) for x in range(5)], 'Perso_Acclame')
+    aretes(False)                                     # coupe le petit chanfrein des arêtes vives ; aretes() le remet
     usure(False)                                      # coupe l'usure des surfaces (True : la remet)
     relief(False)                                     # coupe le relief des matières ; relief() le remet et l'accorde à la caméra
     brillance(False)                                  # revient à la brillance uniforme ; brillance() remet une roughness par matière
@@ -21,6 +22,10 @@ ICI=os.path.dirname(os.path.abspath(__file__))
 DOSSIER=next((d for d in(ICI,os.path.join(ICI,'..'),os.path.join(ICI,'..','..','Bibliothèque')) if os.path.exists(os.path.join(d,'index.json'))),ICI)
 INDEX=json.load(open(os.path.join(DOSSIER,'index.json'),encoding='utf-8'));ANIMS=INDEX.pop('_animations');_m={}
 def chercher(mot):return[n for n,i in INDEX.items() if mot.lower() in(n+' '+i['categorie']).lower()]
+ARETES='Arêtes adoucies'
+def aretes(oui=True,scene=None):
+    """Interrupteur du chanfrein posé sur les arêtes vives (modificateur Biseau des objets, allumé tant que la case n'existe pas)."""
+    s=scene or bpy.context.scene;s[ARETES]=bool(oui);s.id_properties_ui(ARETES).update(description='Petit chanfrein sur les arêtes vives, pour accrocher la lumière. Décocher pour revoir les arêtes coupantes.');s.update_tag()
 USURE='Usure des surfaces'
 def usure(oui=True,scene=None):
     """Interrupteur : propriété de scène « Usure des surfaces » (Propriétés > Scène > Propriétés personnalisées)."""
