@@ -7,7 +7,9 @@ statut: script à valider
 > Des gens savaient. Le navire est parti quand même.
 
 ## Script (environ 45 s)
-1628. Le roi de Suède veut un navire de guerre comme on n'en a jamais vu. Soixante-quatre canons.
+Coucou. 1628.
+
+Le roi de Suède veut un navire de guerre comme on n'en a jamais vu. Soixante-quatre canons.
 
 Un mois avant le départ, on fait un test : trente hommes courent d'un bord à l'autre.
 
@@ -47,9 +49,11 @@ Coupables : zéro. Et ceux qu'on a interrogés ? Ils ont fini par être promus.
 - [Discover Magazine](https://www.discovermagazine.com/the-sciences/the-vasa-warship-sank-after-only-25-minutes-of-sailing-taking-30-lives-with)
 
 ## Plans
-1. Le navire immense, la mascotte minuscule devant
+0. Coucou arrive de 2026
+1. Le navire immense, Coucou minuscule devant
 2. La course de trente hommes, le pont qui penche
 3. Silence gêné : tout le monde regarde ailleurs
-4. Le départ, le vent, le navire se couche
-5. L'enquête : chacun montre son voisin du doigt
-6. Médailles pour tout le monde
+4. Coucou regarde son cadran, rentre chez lui et ferme ses volets
+5. Le départ, le vent, le navire se couche
+6. L'enquête : chacun montre son voisin du doigt
+7. Médailles pour tout le monde

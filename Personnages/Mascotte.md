@@ -1,19 +1,25 @@
-# Mascotte
+# Mascotte : Coucou
 
-![[voyageurs_du_temps.png]]
+> L'oiseau d'une horloge à coucou. Sa maison est sa machine à voyager dans le temps.
 
-## Contrainte
-La mascotte voyage dans le temps, et ça se voit dans son corps.
+![[coucou_poses.png]]
 
-## Candidats
-1. **Coucou** : l'oiseau d'une horloge à coucou. Sa maison est sa machine à voyager dans le temps. Couleur réservée : rose vif.
-2. **Le sablier** : il se retourne pour changer d'époque. Le sable peut servir de compte à rebours de la vidéo.
+## Identité
+- **Caractère** : blasé, pince-sans-rire. Il annonce l'heure depuis des siècles et il en a assez. Il ne fait pas la morale, il constate.
+- **Accroche** : « Coucou. 1628. » au début de chaque vidéo
+- **Couleur réservée** : rose vif `#FF3C9E`, jamais dans les décors
+- **Tic** : il consulte son cadran quand ça va mal tourner, puis il ferme la porte
 
-Premiers concepts, sans voyage dans le temps : ![[concepts_mascotte.png]]
+## Le voyage
+Il regarde l'heure, les aiguilles s'affolent, il rentre, les volets claquent, la maison tourne, il ressort à une autre époque.
 
-**Choix** : à faire
+## Poses et animations (`coucou.blend`)
+`pose_blase`, `pose_surpris`, `pose_parle`, `pose_content`, `pose_inquiet`, `anim_repos`, `anim_voyage`
 
-## Leçons des versions précédentes
-- v1 et v2, le petit villageois : trop générique, se fond dans le décor.
-- v3, la capuche en « ! » : très lisible, mais pas retenue.
-- À garder : une silhouette unique, une couleur réservée, un test en vignette.
+## Os à animer
+`tete`, `bec`, `paupG/D`, `pupG/D`, `aileG/D`, `aigH`, `aigM`, `voletG/D`, `balancier`, `cle`, `patteG/D`, `racine`
+
+## Leçons des versions précédentes (`Archives`)
+- Petit villageois (v1, v2) : trop générique.
+- Capuche en « ! » (v3) : lisible, mais pas retenue.
+- Coucou rouge : trop proche d'Angry Birds, d'où le rose.

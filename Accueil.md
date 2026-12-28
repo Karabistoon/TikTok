@@ -13,7 +13,7 @@ mis_à_jour: 2026-12-28
 ## Où on en est
 - [x] Direction choisie : événements historiques
 - [x] Faits du Vasa vérifiés
-- [ ] Choisir la mascotte : Coucou ou le sablier
+- [x] Mascotte choisie : Coucou, articulée, avec son animation de voyage
 - [ ] Valider le script du Vasa
 - [ ] Voix, puis scène, puis rendu
 - [ ] Publier l'épisode 1
