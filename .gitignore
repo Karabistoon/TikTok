@@ -9,3 +9,5 @@ Voix/
 __pycache__/
 .DS_Store
 Thumbs.db
+# Vignettes : déjà dans les .blend et les planches
+Bibliothèque/Vignettes/

@@ -10,3 +10,4 @@ Base de production d'une série TikTok en français. Lire `Accueil.md`, `Ligne �
 - Vidéos finales dans `Rendus/`, voix dans `Voix/` : jamais dans Git.
 - Dépôt public : n'y mettre ni chemin personnel, ni clé, ni information privée.
 - Mettre à jour « Où on en est » dans `Accueil.md` en fin de session.
+- Avant de modéliser, chercher dans `Bibliothèque/Catalogue.md` et utiliser `bibliotheque.py`. Tout nouvel objet réutilisable rejoint la bibliothèque.

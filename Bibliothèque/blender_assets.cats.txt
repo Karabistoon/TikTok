@@ -1,0 +1,12 @@
+VERSION 1
+
+fffdbd7c-2ad7-592e-b32a-35c7755a692c:Personnages:Personnages
+004968af-5570-59a6-b3f8-aa973e9f1ed5:Animaux:Animaux
+bcfae2b5-313c-503a-8849-89f150d3a6c6:Bâtiments:Bâtiments
+79d2af69-85f4-5769-99aa-1a9ef7a56726:Mobilier:Mobilier
+9949ee31-9f1c-562e-a7af-b82721365572:Véhicules:Véhicules
+97f32677-53eb-5516-8a6e-961975e907d6:Nature:Nature
+76a7ac05-1a78-533f-b4d4-392da847a6b8:Accessoires:Accessoires
+d0e156b8-88fe-5a0d-9820-a28022669e37:Symboles:Symboles
+4cbb3a07-9ef6-56d9-be3a-1b6cc985c496:Décors:Décors
+8aa97246-2fdf-5837-8a96-6c91f0efa938:Animations:Animations
