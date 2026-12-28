@@ -48,6 +48,7 @@ Caméra : 30 mm, champ vertical de 44°, à 4 à 8 m du sujet, fixe. Captures da
 | 6. Éclairage | fait | case « Éclairage HDRI », `eclairage()` : port de Stockholm, 15 h 30, soleil calé dessus. Nouveau dans les cadrages : `fond=True` montre le port derrière la scène, à la place du gris uni | 0 s | le port est un peu flou en fond (image de 2048 px) : il passe pour un flou de profondeur |
 | 7. Ombres | déjà en place, revérifié | case « Ombres progressives », `ombres()` : flou de 1 cm au contact à 20 cm à 3 m | +0,04 s | aucun |
 | 8. Reflets | déjà en place, revérifié | `reflets()` : trace à l'écran en demi-résolution, deux sondes planes au plus (marbre, miroir, vitres) | +0,02 s, et +0,2 s par sonde (salle) | rien à signaler sur les trois cadrages |
+| 9. Particules | fait | case « Particules », `particules(air=30)` : braises et fumée des feux, poussière à la couleur du sol sous chaque pied qui se pose (personnages, animaux, Coucou), grains dans l'air en intérieur. Tables `FEUX` et `POUDREUX` | 0,71 / 0,84 / 0,53 s | premiers essais : grains trop durs, fumée en boules, braises jaunes ; corrigés. Portrait : aucune source, donc aucune particule |
 
 ## Ce qui manque aux modèles (étape 1)
 - **Aucun modèle téléchargé.** Les 305 objets forment déjà une famille cohérente, sans forme provisoire. Des modèles réalistes tout faits jureraient avec Coucou.

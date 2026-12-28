@@ -14,9 +14,10 @@
     eclairage()                                       # image HDRI à la place du monde uni, soleil calé dessus ; eclairage(False) revient à l'ancienne lumière
     ombres()                                          # ombres nettes au contact, floues au loin ; ombres(False) revient aux anciennes
     reflets()                                         # vrai reflet de la scène dans l'eau, les vitres, les sols lisses et le miroir ; reflets(False) le coupe
+    particules()                                      # braises et fumée des feux, poussière sous les pas ; particules(air=30) ajoute des grains dans la lumière ; particules(False) les coupe
 """
 import bpy,json,os,random
-from math import radians,atan2,degrees,pi
+from math import radians,atan2,degrees,pi,sin,cos
 from mathutils import Matrix,Vector
 ICI=os.path.dirname(os.path.abspath(__file__))
 DOSSIER=next((d for d in(ICI,os.path.join(ICI,'..'),os.path.join(ICI,'..','..','Bibliothèque')) if os.path.exists(os.path.join(d,'index.json'))),ICI)
@@ -122,7 +123,7 @@ def ombres(oui=True,scene=None):
                    ('shadow_filter_radius',0),                   # ce filtre élargissait le contact et suivait la grille : bord instable, lumière sous les objets
                    ('shadow_maximum_resolution',.00025)):        # 0,25 mm au lieu de 1 : ne joue qu'en gros plan
             a=getattr(l,p);_piloter(l,p,'max(v,%d)'%a if isinstance(a,bool) else '%r+v*%r'%(a,n-a),s,OMBRES)
-    m=[o.name for o in s.objects if o.type=='MESH' and not o.visible_shadow and not o.hide_render]
+    m=[o.name for o in s.objects if o.type=='MESH' and not o.visible_shadow and not o.hide_render and not o.get('particules')]
     if m:print('ombres() : ces objets ne projettent pas d\'ombre (Propriétés d\'objet > Visibilité > Ombre) :',m)
     s.update_tag()
 PLANS=('miroir','marbre','verre','vitre','écran','céramique','glace')   # assez lisses pour une sonde plane ; l'eau et le parquet se contentent de la trace à l'écran
@@ -200,6 +201,130 @@ def reflets(oui=True,scene=None,sondes=2):
             _piloter(x,'hide_render',q,s,REFLETS);_piloter(x,'hide_viewport',q,s,REFLETS);x['image']=p['image'];x['poids']=p['poids'];R.append(x)
         s['reflets plans']=' | '.join('%s %.2f m2, %.1f %% de l\'image, poids %.4f'%(p['genre'],p['aire'],100*p['image'],p['poids']) for p in sorted(P,key=lambda p:-p['poids'])[:8])
     s.update_tag();return R
+PARTICULES='Particules'
+FEUX={'Feu de camp':(1,1),'Torche':(.6,1),'Flamme':(1,1),'Cheminée':(.8,0),'Bombe':(.5,0),'Volcan':(3,3)}   # braises, fumée (0 : aucune, la cheminée l'avale)
+POUDREUX=('pavé','pierre','terre','sable','gravier','neige','herbe','paille','chaume','brique','roche')   # sols qui poudrent sous les pas ; ni marbre, ni parquet, ni tapis
+def _matiere_particule(nom,sorte):
+    m=bpy.data.materials.get(nom)
+    if m:return m
+    m=bpy.data.materials.new(nom);m.use_nodes=True;t=m.node_tree;t.nodes.clear();N=t.nodes.new;J=t.links.new;at=lambda a:(lambda n:(setattr(n,'attribute_type','INSTANCER'),setattr(n,'attribute_name',a),n)[2])(N('ShaderNodeAttribute'))
+    so=N('ShaderNodeOutputMaterial');f=at('fondu');c=at('teinte')
+    if sorte=='braise':
+        e=N('ShaderNodeEmission');J(c.outputs['Color'],e.inputs[0]);J(f.outputs['Fac'],e.inputs[1]);J(e.outputs[0],so.inputs[0])
+    else:   # fumée, grain : boule à bord fondu : dense au centre, transparente au contour
+        w=N('ShaderNodeLayerWeight');w.inputs[0].default_value=.5;i=N('ShaderNodeMath');i.operation='SUBTRACT';i.inputs[0].default_value=1;J(w.outputs['Facing'],i.inputs[1]);q=N('ShaderNodeMath');q.operation='POWER';J(i.outputs[0],q.inputs[0]);q.inputs[1].default_value=2.4
+        a=N('ShaderNodeMath');a.operation='MULTIPLY';J(q.outputs[0],a.inputs[0]);J(f.outputs['Fac'],a.inputs[1]);x=N('ShaderNodeMixShader');b=N('ShaderNodeEmission' if sorte=='grain' else 'ShaderNodeBsdfDiffuse');J(c.outputs['Color'],b.inputs[0]);J(a.outputs[0],x.inputs[0]);J(N('ShaderNodeBsdfTransparent').outputs[0],x.inputs[1]);J(b.outputs[0],x.inputs[2]);J(x.outputs[0],so.inputs[0])
+        m.surface_render_method='BLENDED';m.use_transparency_overlap=False
+    return m
+def _groupe_particules():
+    """Tout le mouvement se calcule depuis l'image courante : aucune simulation à cuire, et une image rendue seule est identique."""
+    g=bpy.data.node_groups.get(PARTICULES)
+    if g:return g
+    g=bpy.data.node_groups.new(PARTICULES,'GeometryNodeTree');g.is_modifier=True;I=g.interface;I.new_socket('Geometry',in_out='INPUT',socket_type='NodeSocketGeometry');I.new_socket('Geometry',in_out='OUTPUT',socket_type='NodeSocketGeometry')
+    J=g.links.new
+    def N(t,**q):
+        n=g.nodes.new(t)
+        for a,b in q.items():setattr(n,a,b)
+        return n
+    def lit(nom,ty='FLOAT'):n=N('GeometryNodeInputNamedAttribute',data_type=ty);n.inputs[0].default_value=nom;return n.outputs[0]
+    def M(op,*v,vec=False):
+        n=N('ShaderNodeVectorMath' if vec else 'ShaderNodeMath',operation=op)
+        for i,x in enumerate(v):
+            if hasattr(x,'node'):J(x,n.inputs[i])
+            elif x is not None:n.inputs[i].default_value=x
+        return n.outputs[1 if vec and op in('LENGTH','DOT_PRODUCT') else 0]
+    def fois(v,k):n=N('ShaderNodeVectorMath',operation='SCALE');J(v,n.inputs[0]);J(k,n.inputs['Scale']);return n.outputs[0]
+    e=N('NodeGroupInput');s=N('NodeGroupOutput');vie=lit('vie');h=lit('hasard');gr=lit('gonfle');fl=lit('flotte')
+    age=M('DIVIDE',M('SUBTRACT',N('GeometryNodeInputSceneTime').outputs['Frame'],lit('naissance')),lit('cadence'));k=M('DIVIDE',age,vie)
+    de=N('GeometryNodeDeleteGeometry',domain='POINT');J(e.outputs[0],de.inputs[0]);J(M('MAXIMUM',M('LESS_THAN',k,0.),M('GREATER_THAN',k,.999)),de.inputs[1])
+    dep=fois(lit('vitesse','FLOAT_VECTOR'),M('MULTIPLY',age,M('SUBTRACT',1.,M('MULTIPLY',M('MULTIPLY',k,.5),lit('frein')))))
+    no=N('ShaderNodeTexNoise',noise_dimensions='4D');no.inputs['Scale'].default_value=1.3;no.inputs['Detail'].default_value=1;ou=N('ShaderNodeCombineXYZ');J(M('MULTIPLY',h,97.),ou.inputs[0]);J(M('MULTIPLY',h,31.),ou.inputs[1]);J(ou.outputs[0],no.inputs['Vector']);J(M('MULTIPLY',age,lit('rythme')),no.inputs['W'])
+    re=fois(M('SUBTRACT',no.outputs[1],(.5,.5,.5),vec=True),M('MULTIPLY',lit('remous'),M('MINIMUM',1.,M('ADD',k,fl))))
+    po=N('GeometryNodeSetPosition');J(de.outputs[0],po.inputs[0]);J(M('ADD',dep,re,vec=True),po.inputs['Offset'])
+    # fondu : apparaît vite, s'efface doucement ; les grains en suspension scintillent un peu
+    fo=M('MULTIPLY',lit('force'),M('MULTIPLY',M('MINIMUM',1.,M('ADD',M('MULTIPLY',k,8.),fl)),M('POWER',M('SUBTRACT',1.,k),1.3)))
+    ta=M('MULTIPLY',lit('taille'),M('ADD',M('MULTIPLY',M('SUBTRACT',1.,gr),M('SUBTRACT',1.,k)),M('MULTIPLY',gr,M('ADD',.3,M('MULTIPLY',.7,M('SQRT',k))))))
+    x=po.outputs[0]
+    for nom,ty,v in(('fondu','FLOAT',fo),('teinte','FLOAT_VECTOR',lit('teinte','FLOAT_VECTOR'))):
+        q=N('GeometryNodeStoreNamedAttribute',data_type=ty,domain='POINT');J(x,q.inputs[0]);q.inputs['Name'].default_value=nom;J(v,q.inputs['Value']);x=q.outputs[0]
+    pt=N('GeometryNodeMeshToPoints');J(x,pt.inputs[0]);jo=N('GeometryNodeJoinGeometry');ge=lit('genre')
+    for i,(nom,sorte,sub) in enumerate((('Particule lumineuse','braise',1),('Particule de fumée','fumee',3),('Grain de poussière','grain',2))):
+        b=N('GeometryNodeMeshIcoSphere');b.inputs[0].default_value=1;b.inputs[1].default_value=sub;l=N('GeometryNodeSetShadeSmooth');J(b.outputs[0],l.inputs[0]);ma=N('GeometryNodeSetMaterial');J(l.outputs[0],ma.inputs[0]);ma.inputs['Material'].default_value=_matiere_particule(nom,sorte)
+        c=N('FunctionNodeCompare',data_type='FLOAT',operation='EQUAL');J(ge,c.inputs[0]);c.inputs[1].default_value=i;c.inputs['Epsilon'].default_value=.1;n=N('GeometryNodeInstanceOnPoints');J(pt.outputs[0],n.inputs[0]);J(c.outputs[0],n.inputs['Selection']);J(ma.outputs[0],n.inputs['Instance']);J(ta,n.inputs['Scale']);J(n.outputs[0],jo.inputs[0])
+    J(jo.outputs[0],s.inputs[0])
+    for i,n in enumerate(g.nodes):n.location=(220*(i//6),-190*(i%6))
+    return g
+def _sol(s,g,p):   # matière du sol sous un point, sans compter les personnages
+    o=Vector(p)+Vector((0,0,.05))
+    for _ in range(8):
+        ok,q,n,i,x,m=s.ray_cast(g,o,(0,0,-1),distance=.4)
+        if not ok:return None
+        if not any(y.type=='ARMATURE' for y in x.modifiers) and n.z>.3:
+            d=x.evaluated_get(g).data;return (d.materials[d.polygons[i].material_index] if i<len(d.polygons) and d.materials else None),q
+        o=q-Vector((0,0,.002))
+    return None
+def particules(oui=True,scene=None,air=0,vent=(.10,.06,0),graine=1628):
+    """Particules liées à ce qui se passe dans la scène. À appeler quand les objets et les animations sont posés, et à rappeler s'ils changent.
+    Feux de la bibliothèque (feu de camp, torche, cheminée, flamme, bombe, volcan) : braises et fumée, qui restent en l'air si la flamme bouge.
+    Personnages, animaux et Coucou : un peu de poussière à chaque pied qui se pose, seulement sur les sols qui poudrent, à la couleur du sol.
+    air : nombre de grains en suspension devant la caméra, pour un intérieur (30 suffit). vent : m/s.
+    Rien n'est simulé : tout se déduit du numéro d'image. Interrupteur : propriété de scène « Particules », ou particules(False)."""
+    s=scene or bpy.context.scene;s[PARTICULES]=bool(oui);s.id_properties_ui(PARTICULES).update(description='Braises, fumée, poussière des pas et grains en suspension.')
+    if not oui:s.update_tag();return None
+    for o in [o for o in s.objects if o.get('particules')]:d=o.data;bpy.data.objects.remove(o);bpy.data.meshes.remove(d)
+    g=random.Random(graine);u=g.uniform;fps=s.render.fps/s.render.fps_base;im=s.frame_current;P=[];a,b=s.frame_start,s.frame_end
+    def pose(p,ne,vie,v,taille,genre,teinte,force,gonfle=0,frein=0,remous=0,rythme=1,flotte=0):P.append((tuple(p),ne,vie,tuple(v),taille,genre,tuple(teinte),force,gonfle,frein,remous,rythme,flotte,g.random(),fps))
+    F=[]
+    for o in s.objects:
+        n=o.get('objet') or o.name.split('.')[0]
+        if n not in FEUX or o.hide_render:continue
+        for x in(o,*o.children_recursive):
+            if x.type!='MESH':continue
+            K=[i for i,m in enumerate(x.data.materials) if m and m.name.split(' ')[0] in('B_feu','B_feu2')];v=[x.data.vertices[j].co for f in x.data.polygons if f.material_index in K for j in f.vertices]
+            if v:F.append((x,Vector([(min(c[i] for c in v)+max(c[i] for c in v))/2 for i in range(3)]),Vector([max(c[i] for c in v)-min(c[i] for c in v) for i in range(3)]),FEUX[n]))
+    R=[]
+    for o in s.objects:
+        if o.type!='ARMATURE' or o.hide_render or not _anime(o):continue
+        O=[q for q in o.pose.bones if q.name.startswith(('Tibia','Patte','patte'))]
+        if O:h=max((c.dimensions.z for c in o.children if c.type=='MESH'),default=1.6);R.append((o,O,max(.4,min(2,h/1.6)),{q.name:[] for q in O}))
+    T=range(a-int(3*fps),b+1) if F and any(_anime(f[0]) for f in F) else range(a,b+1);M={i:[] for i in range(len(F))};bouge=bool(R) or T.start!=a
+    for t in T if bouge else ():   # une seule lecture de l'animation pour tout le monde
+        s.frame_set(t)
+        for i,f in enumerate(F):M[i].append(f[0].matrix_world.copy())
+        if t>=a:
+            for o,O,h,D in R:
+                for q in O:D[q.name].append(o.matrix_world@q.tail)
+    if bouge:s.frame_set(im)
+    for i,(o,c,d,(br,fu)) in enumerate(F):
+        m0=o.matrix_world;e=m0.to_scale().z;t=a-3*fps;ou=lambda t:M[i][max(0,min(len(M[i])-1,int(t)-T.start))] if M[i] and _anime(o) else m0
+        while t<b:   # braises
+            m=ou(t);p=m@Vector((c.x+u(-.35,.35)*d.x,c.y+u(-.3,.3)*d.y,c.z+u(-.3,.25)*d.z));k=u(0,1);pose(p,t,u(.7,1.5)*(.55 if not fu else 1),(vent[0]*.8+u(-.12,.12),vent[1]*.8+u(-.12,.12),u(.55,1.0)*(.6 if not fu else 1)),u(.011,.020)*max(.75,e)*(1 if br<2 else 6),0,(1,.17+.16*k,.015+.02*k),u(3.5,5.5),0,.4,.35*e,1.4);t+=u(.7,1.9)/br/max(.5,min(1.5,e))
+        t=a-3*fps
+        while fu and t<b:
+            m=ou(t);p=m@Vector((c.x+u(-.12,.12)*d.x,c.y+u(-.12,.12)*d.y,c.z+.42*d.z));k=u(.42,.6);pose(p,t,u(2.0,2.9),(vent[0]+u(-.03,.03),vent[1]+u(-.03,.03),u(.38,.52)),u(.24,.36)*e*fu,1,(k,k,k*1.03),u(.26,.38),1,.35,.55*e,.7);t+=u(1.2,2.2)
+    dg=bpy.context.evaluated_depsgraph_get()
+    for o,O,h,D in R:
+        for q in O:
+            L=D[q.name];bas=min(p.z for p in L);haut=False
+            for i in range(1,len(L)-1):
+                if L[i].z>bas+.035*h:haut=True
+                elif haut and L[i].z<=bas+.018*h:   # le pied s'est levé, il vient de se poser
+                    haut=False;x=_sol(s,dg,L[i])
+                    if not x:continue
+                    ma,sol=x;cl=ma.name.split(' brillance ')[1] if ma and ' brillance ' in ma.name else ''
+                    if cl and not cl.startswith(POUDREUX):continue
+                    co=ma.diffuse_color[:3] if cl else (.5,.45,.38);co=[min(.85,.45*z+.40*w) for z,w in zip(co,(1,.93,.83))]
+                    for _ in range(7):an=u(0,2*pi);r=u(.03,.09)*h;from_=Vector((r*sin(an),r*cos(an),.02));pose(sol+from_,a+i+u(-.5,1),u(.55,1.0),(sin(an)*u(.12,.30)*h,cos(an)*u(.12,.30)*h,u(.06,.20)*h),u(.07,.13)*h,1,co,u(.55,.80),1,1,.10*h,1)
+    c=s.camera
+    if air and c:
+        k=c.matrix_world.normalized();f=c.data.view_frame(scene=s)
+        for _ in range(int(air)):z=u(1.2,5.5);x=[f[0].x+(f[2].x-f[0].x)*g.random(),f[0].y+(f[2].y-f[0].y)*g.random()];q=-f[0].z;pose(k@Vector((x[0]/q*z,x[1]/q*z,-z)),a-1e4,1e9,(0,0,0),u(.003,.006)*z**.5,2,(1,.93,.80),u(.25,.55),0,0,.9,.06,1)
+    if not P:s.update_tag();return None
+    me=bpy.data.meshes.new(PARTICULES);me.vertices.add(len(P));me.vertices.foreach_set('co',[z for p in P for z in p[0]])
+    for i,(n,ty) in enumerate((('naissance','FLOAT'),('vie','FLOAT'),('vitesse','FLOAT_VECTOR'),('taille','FLOAT'),('genre','FLOAT'),('teinte','FLOAT_VECTOR'),('force','FLOAT'),('gonfle','FLOAT'),('frein','FLOAT'),('remous','FLOAT'),('rythme','FLOAT'),('flotte','FLOAT'),('hasard','FLOAT'),('cadence','FLOAT')),1):
+        me.attributes.new(n,ty,'POINT').data.foreach_set('vector' if 'V' in ty else 'value',[z for p in P for z in(p[i] if 'V' in ty else (p[i],))])
+    o=bpy.data.objects.new(PARTICULES,me);o['particules']=len(P);s.collection.objects.link(o);m=o.modifiers.new(PARTICULES,'NODES');m.node_group=_groupe_particules()
+    o.visible_shadow=o.visible_glossy=False;o.hide_select=True;_piloter(o,'hide_render','not v',s,PARTICULES);_piloter(o,'hide_viewport','not v',s,PARTICULES);s.update_tag();return o
 def _charger(nom):
     if nom not in INDEX:raise KeyError(f"« {nom} » absent. Proches : {chercher(nom[:4])[:8]}")
     if nom in _m:
