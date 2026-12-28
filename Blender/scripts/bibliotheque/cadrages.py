@@ -45,7 +45,7 @@ def monter(vue,etape=99,sans=(),pct=50,image=IMAGE):
 def effets(etape=99,sans=()):   # dans l'ordre des étapes de RENDU.md
     for n,f in ((1,B.aretes),(2,B.usure),(3,B.relief),(4,B.brillance),(5,B.occlusion)):f(etape>=n and f.__name__ not in sans)
     for n,f in ((6,'eclairage'),(7,'ombres'),(8,'reflets'),(9,'particules'),(10,'translucide'),(11,'brume'),(12,'flou'),(13,'etalonnage')):
-        if etape>=n and f not in sans and hasattr(B,f):getattr(B,f)()
+        if etape>=n and f not in sans and hasattr(B,f):getattr(B,f)(**({'fond':True} if n==6 else {}))   # le ciel du port se voit derrière la scène
 def tirer(f):S=bpy.context.scene;S.render.filepath=os.path.abspath(f);t=time.time();bpy.ops.render.render(write_still=True);return time.time()-t
 def gpu(n=128):
     S=bpy.context.scene;S.render.engine='CYCLES';S.cycles.samples=n;S.cycles.use_denoising=True;q=bpy.context.preferences.addons['cycles'].preferences
