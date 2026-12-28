@@ -42,6 +42,7 @@ Caméra : 30 mm, champ vertical de 44°, à 4 à 8 m du sujet, fixe. Captures da
 | 0. Audit | fait | cadrages, budget | 0,63 / 0,71 / 0,47 s | aucun |
 | 1. Modèles | fait | case « Arêtes adoucies », `aretes()` : chanfrein de 1,2 % de l'objet, 2 cm au plus, arêtes de plus de 70° (`modeles_bibliotheque.py`) | 0,67 / 0,72 / 0,53 s | effet discret ; voir la liste ci-dessous |
 | 2. Bruit | fait | case « Usure des surfaces », `usure()`. Trois échelles déjà posées sur 114 grands objets et Coucou ; ajoutées ici aux vêtements, pelages et plumages de 63 personnages et animaux (table `TENUES` de `usure_bibliotheque.py`) | 0,66 / 0,75 / 0,53 s | premier essai : tablier découpé en escalier, corrigé par une nuance commune par couleur |
+| 3. Relief | déjà en place, revérifié | case « Relief des matières », `relief()` : normal maps par matière sur 205 objets et Coucou, effacées au loin | compris ci-dessus | discret à 7 m, net sur la cheminée, les briques et les plumes ; c'est voulu, contre le scintillement |
 
 ## Ce qui manque aux modèles (étape 1)
 - **Aucun modèle téléchargé.** Les 305 objets forment déjà une famille cohérente, sans forme provisoire. Des modèles réalistes tout faits jureraient avec Coucou.
