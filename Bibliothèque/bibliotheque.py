@@ -15,6 +15,7 @@
     ombres()                                          # ombres nettes au contact, floues au loin ; ombres(False) revient aux anciennes
     reflets()                                         # vrai reflet de la scène dans l'eau, les vitres, les sols lisses et le miroir ; reflets(False) le coupe
     particules()                                      # braises et fumée des feux, poussière sous les pas ; particules(air=30) ajoute des grains dans la lumière ; particules(False) les coupe
+    translucide(False)                                # coupe la lumière qui traverse la peau, les feuilles, la cire et les tissus fins ; translucide() la remet
 """
 import bpy,json,os,random
 from math import radians,atan2,degrees,pi,sin,cos
@@ -325,6 +326,10 @@ def particules(oui=True,scene=None,air=0,vent=(.10,.06,0),graine=1628):
         me.attributes.new(n,ty,'POINT').data.foreach_set('vector' if 'V' in ty else 'value',[z for p in P for z in(p[i] if 'V' in ty else (p[i],))])
     o=bpy.data.objects.new(PARTICULES,me);o['particules']=len(P);s.collection.objects.link(o);m=o.modifiers.new(PARTICULES,'NODES');m.node_group=_groupe_particules()
     o.visible_shadow=o.visible_glossy=False;o.hide_select=True;_piloter(o,'hide_render','not v',s,PARTICULES);_piloter(o,'hide_viewport','not v',s,PARTICULES);s.update_tag();return o
+TRANSLUCIDE='Lumière traversante'
+def translucide(oui=True,scene=None):
+    """Interrupteur de la lumière qui traverse la peau, les feuilles, les pétales, la cire et les tissus fins (subsurface scattering)."""
+    s=scene or bpy.context.scene;s[TRANSLUCIDE]=bool(oui);s.id_properties_ui(TRANSLUCIDE).update(description='Lumière qui traverse la peau, les feuilles, les pétales, la cire et les tissus fins. Décocher pour revoir les matières opaques.');s.update_tag()
 def _charger(nom):
     if nom not in INDEX:raise KeyError(f"« {nom} » absent. Proches : {chercher(nom[:4])[:8]}")
     if nom in _m:

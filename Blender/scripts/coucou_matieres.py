@@ -8,7 +8,7 @@ import bpy,sys,os
 import numpy as np
 ICI=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[ICI,os.path.join(ICI,'bibliotheque')]
 from usure_surfaces import groupe,lin,ATTR
-import usure_bibliotheque as U,relief_bibliotheque as R,relief_textures,brillance_bibliotheque as B
+import usure_bibliotheque as U,relief_bibliotheque as R,relief_textures,brillance_bibliotheque as B,translucide_bibliotheque as T
 GROUPE='Usure 3 échelles (pose de repos)';REPOS='repos'
 # Usure : tailles grand, moyen, fin (m), étirement du fil, forces g m f, teintes claire et sombre, couleur d'usure, quantité, rugosité
 USURE=dict(
@@ -33,7 +33,7 @@ def matiere(c,os_,aire,zmax):
     if os_ in('aigH','aigM') and c.startswith('plume'):return'laque'     # aiguilles émaillées
     if c=='becj' and os_.startswith('patte'):return'cuir'                # écailles des pattes, moins lisses que le bec
     return MATIERE.get(c)
-def polir(o,dossier):return B.poser(o,'Coucou',matiere,lambda m:B.MATIERES[m][2] if m in('bois ciré','laiton','céramique','peinture') else None,dossier)
+def polir(o,dossier):n=B.poser(o,'Coucou',matiere,lambda m:B.MATIERES[m][2] if m in('bois ciré','laiton','céramique','peinture') else None,dossier);return n+T.habiller(o,'Coucou')   # puis la lumière qui traverse le bec, les pattes et la langue
 def _usure(m,q):
     g=bpy.data.node_groups.get(GROUPE) or groupe(GROUPE,True,True);nt=m.node_tree;b=next(k for k in nt.nodes if k.type=='BSDF_PRINCIPLED');n=nt.nodes.new('ShaderNodeGroup');n.node_tree=g;n.name=n.label='Usure';n.width=230;n.location=(b.location.x-300,b.location.y);i=n.inputs;i['Couleur'].default_value=b.inputs['Base Color'].default_value;i['Rugosité'].default_value=b.inputs['Roughness'].default_value
     for k,v in(('Grand (m)',q[0]),('Moyen (m)',q[1]),('Fin (m)',q[2]),('Sens du fil',(q[3],1,1)),('Force grand',q[4]),('Force moyen',q[5]),('Force fin',q[6]),('Teinte claire',q[7]),('Teinte sombre',q[8]),("Quantité d'usure",q[10]),('Variation de rugosité',q[11])):i[k].default_value=v
@@ -90,7 +90,7 @@ def _scene(S,ciels):   # occlusion, ombres progressives et reflets (sous EEVEE),
         if n.type=='TEX_ENVIRONMENT':n.image.filepath=ciels+os.path.basename(n.image.filepath.replace('\\','/'))
 def finir(S,sortie):   # cases de scène, atténuation réglée sur la caméra, chemins relatifs au fichier de sortie
     vers='//'+os.path.relpath(TEXTURES,os.path.dirname(os.path.abspath(sortie))).replace('\\','/')+'/'
-    U.case(S);R.case(S);B.case(S);B.chemins(vers);_scene(S,vers.replace('/Textures/','/Ciels/'));c=S.camera and S.camera.data;x,y=S.render.resolution_x,S.render.resolution_y
+    U.case(S);R.case(S);B.case(S);T.case(S);B.chemins(vers);_scene(S,vers.replace('/Textures/','/Ciels/'));c=S.camera and S.camera.data;x,y=S.render.resolution_x,S.render.resolution_y
     if c:S[R.FOCALE]=c.lens*max(x,y)/c.sensor_width
     for i in bpy.data.images:
         if i.name.startswith('relief_'):i.filepath=vers+i.name.split('.')[0]+'.png'

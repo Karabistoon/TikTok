@@ -44,8 +44,8 @@ def monter(vue,etape=99,sans=(),pct=50,image=IMAGE):
     r=S.render;r.engine='BLENDER_EEVEE';S.eevee.taa_render_samples=32;S.view_settings.view_transform='Standard';r.resolution_x,r.resolution_y=1080,1920;r.resolution_percentage=int(pct);r.image_settings.file_format='PNG';r.image_settings.color_mode='RGB';S.frame_set(int(image));effets(etape,sans,vue);return S
 REGLAGES={6:lambda v:dict(fond=True),9:lambda v:dict(air=dict(quai=0,salle=30,portrait=0)[v])}   # 6 : le ciel du port se voit derrière la scène
 def effets(etape=99,sans=(),vue='quai'):   # dans l'ordre des étapes de RENDU.md
-    for n,f in ((1,B.aretes),(2,B.usure),(3,B.relief),(4,B.brillance),(5,B.occlusion)):f(etape>=n and f.__name__ not in sans)
-    for n,f in ((6,'eclairage'),(7,'ombres'),(8,'reflets'),(9,'particules'),(10,'translucide'),(11,'brume'),(12,'flou'),(13,'etalonnage')):
+    for n,f in ((1,B.aretes),(2,B.usure),(3,B.relief),(4,B.brillance),(5,B.occlusion),(10,B.translucide)):f(etape>=n and f.__name__ not in sans)
+    for n,f in ((6,'eclairage'),(7,'ombres'),(8,'reflets'),(9,'particules'),(11,'brume'),(12,'flou'),(13,'etalonnage')):
         if etape>=n and f not in sans and hasattr(B,f):getattr(B,f)(**(REGLAGES[n](vue) if n in REGLAGES else {}))
 def tirer(f):S=bpy.context.scene;S.render.filepath=os.path.abspath(f);t=time.time();bpy.ops.render.render(write_still=True);return time.time()-t
 def gpu(n=128):
