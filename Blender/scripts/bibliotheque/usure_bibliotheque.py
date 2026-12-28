@@ -1,5 +1,6 @@
 # Usure à trois échelles sur les grandes surfaces des objets de la bibliothèque.
 #   blender -b batiments.blend -P usure_bibliotheque.py -- sortie.blend
+#   blender -b personnages.blend -P usure_bibliotheque.py -- sortie.blend tenues   (vêtements, pelages et plumages, plus discret)
 # construire.py l'applique tout seul aux nouveaux objets. Même case que dans les scènes : « Usure des surfaces ».
 import bpy,sys,os,random,json
 from math import log2
@@ -69,7 +70,28 @@ def variante(m,mt,D,mo):   # une matière partagée par taille d'objet, comme da
     if mt=='marbre' and cl=='noirc':u='5E5D66'
     if u:i["Couleur d'usure"].default_value=lin(u)
     nt.links.new(n.outputs[0],b.inputs['Base Color']);nt.links.new(n.outputs[1],b.inputs['Roughness']);return x
-def pieces(d):   # par pièce (planche, pierre, brique) : un nombre au hasard et le sens du fil
+# Vêtements, pelages, plumages : grand, moyen, fin (m), forces g m f, teintes claire et sombre. Pas de salissure, pas de peau ni d'yeux.
+TENUES={'laine':(.50,.11,.013,.36,.34,.24,(1.22,1.20,1.17),(.70,.69,.72)),'coton':(.45,.10,.012,.28,.28,.18,(1.05,1.05,1.05),(.85,.82,.77)),'soie':(.60,.14,.012,.32,.24,.12,(1.20,1.18,1.15),(.74,.73,.76)),'velours':(.40,.10,.012,.40,.36,.26,(1.26,1.22,1.20),(.66,.65,.68)),
+ 'cuir':(.35,.09,.012,.40,.40,.26,(1.28,1.24,1.18),(.64,.62,.60)),'toile enduite':(.50,.12,.012,.30,.28,.16,(1.16,1.15,1.13),(.76,.75,.74)),'pelage':(.60,.13,.016,.42,.38,.30,(1.24,1.20,1.14),(.68,.66,.64)),'plumage':(.30,.07,.012,.32,.30,.24,(1.10,1.10,1.10),(.74,.75,.78))}
+def tenue(o,nom,cat):   # calée sur la pose de repos, comme Coucou : les nuances suivent les bras et les jambes
+    if o.type!='MESH' or cat not in('Personnages','Animaux') or 'repos' in o.data.attributes:return 0
+    d=o.data;aire=[0.]*max(1,len(d.materials));n=0
+    for q in d.polygons:aire[q.material_index]+=q.area
+    for k,m in enumerate(list(d.materials)):
+        t=m and aire[k]>=.02 and ' usure ' not in m.name and ' brillance ' in m.name and next((c for c in sorted(TENUES,key=len,reverse=True) if m.name.split(' brillance ')[1].startswith(c) and not m.name.split(' brillance ')[1].startswith(c+' ciré')),None)
+        if not t:continue
+        a,b_=m.name.split(' ',1);x=bpy.data.materials.get(f'{a} usure {t} {b_}')
+        if not x:
+            x=m.copy();x.name=f'{a} usure {t} {b_}';q=TENUES[t];nt=x.node_tree;b=next(z for z in nt.nodes if z.type=='BSDF_PRINCIPLED');G='Usure 3 échelles (pose de repos)';g=nt.nodes.new('ShaderNodeGroup');g.node_tree=bpy.data.node_groups.get(G) or groupe(G,True,True);g.name=g.label='Usure';g.width=230;g.location=(b.location.x-300,b.location.y+260);i=g.inputs
+            i['Couleur'].default_value=b.inputs['Base Color'].default_value
+            for u,v in(('Grand (m)',q[0]),('Moyen (m)',q[1]),('Fin (m)',q[2]),('Sens du fil',(1,1,1)),('Force grand',q[3]),('Force moyen',q[4]),('Force fin',q[5]),('Teinte claire',q[6]),('Teinte sombre',q[7]),("Quantité d'usure",0),('Variation de rugosité',0)):i[u].default_value=v
+            nt.links.new(g.outputs[0],b.inputs['Base Color'])
+        d.materials[k]=x;n+=1
+    if n:
+        pieces(d,nom);v=[random.Random(nom+(m.name.split(' ')[0] if m else '')).random() for m in d.materials];mi=np.empty(len(d.polygons),np.int32);d.polygons.foreach_get('material_index',mi);d.attributes[ATTR].data.foreach_set('value',np.array(v,np.float32)[mi])   # une nuance par couleur : tablier et poche superposés ne se découpent pas
+        co=np.empty(len(d.vertices)*3,np.float32);d.vertices.foreach_get('co',co);d.attributes.new('repos','FLOAT_VECTOR','POINT').data.foreach_set('vector',co)
+    return n
+def pieces(d,graine=1628):   # par pièce (planche, pierre, brique) : un nombre au hasard et le sens du fil
     P=list(range(len(d.vertices)*max(1,len(d.materials))));nm=max(1,len(d.materials));co=np.empty(len(d.vertices)*3,np.float32);d.vertices.foreach_get('co',co);co=co.reshape(-1,3)
     def r(x):
         while P[x]!=x:P[x]=P[P[x]];x=P[x]
@@ -81,7 +103,7 @@ def pieces(d):   # par pièce (planche, pierre, brique) : un nombre au hasard et
             if a!=b:P[b]=a
     cle=[r(q.vertices[0]*nm+q.material_index) for q in d.polygons];S={}
     for k,q in zip(cle,d.polygons):S.setdefault(k,set()).update(q.vertices)
-    rng=random.Random(1628);A={};F={}
+    rng=random.Random(graine);A={};F={}
     for k in sorted(S):
         A[k]=rng.random();p=co[list(S[k])];e=np.ptp(p,axis=0);w,v=np.linalg.eigh(np.cov((p-p.mean(0)).T))
         F[k]=(v[:,2],v[:,1]) if w[2]>1.35*max(w[1],1e-12) else np.eye(3)[[1,0] if e[2]==e.min() else [2,0]]
@@ -108,9 +130,10 @@ def case(S):
     S[PROP]=True;S.id_properties_ui(PROP).update(description='Bruit à trois échelles sur les grandes surfaces. Décocher pour revoir les aplats.')
 if __name__=='__main__':
     I=json.load(open(os.path.join(ICI,'..','..','..','Bibliothèque','index.json'),encoding='utf-8'));faits=[];a=sys.argv[sys.argv.index('--')+1:]
+    f=tenue if 'tenues' in a else habiller
     for c in bpy.data.collections:
-        if c.name in I and sum(habiller(o,c.name,I[c.name]['categorie']) for o in c.objects):faits.append(c.name)
+        if c.name in I and sum(f(o,c.name,I[c.name]['categorie']) for o in c.objects):faits.append(c.name)
     print('##',os.path.basename(bpy.data.filepath),len(faits),'objets habillés, matières',len([m for m in bpy.data.materials if ' usure ' in m.name]))
     if faits:
         case(bpy.context.scene);bpy.ops.outliner.orphans_purge(do_recursive=True)
-        bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a[0]),compress=True)
+        bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a[0]),compress=True,relative_remap=False)

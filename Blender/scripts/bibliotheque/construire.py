@@ -30,7 +30,7 @@ for cat,L in CATS.items():
     if cat=='Véhicules':L.append(('Vasa',navire_vasa))
     for i,(nom,f) in enumerate(L):
         r=f();obs=r if isinstance(r,list) else [r];c=bpy.data.collections.new(nom);S.collection.children.link(c)
-        for o in obs:c.objects.link(o);usure.habiller(o,nom,cat);relief.habiller(o,nom,cat,TX);brillance.habiller(o,nom,cat,TX);modeles.habiller(o,nom)
+        for o in obs:c.objects.link(o);usure.habiller(o,nom,cat);relief.habiller(o,nom,cat,TX);brillance.habiller(o,nom,cat,TX);usure.tenue(o,nom,cat);modeles.habiller(o,nom)
         if cat in('Personnages','Animaux') and i==0:pass
         img=os.path.join(VI,nomf(nom)+'.png');rendu.vignette(obs,cam,img);bb=[o.matrix_world@V(q) for o in obs if o.type=='MESH' for q in o.bound_box];t=[max(q[k] for q in bb)-min(q[k] for q in bb) for k in range(3)]
         c.hide_render=True;faits.append((nom,c,obs,img,t));index[nom]=dict(fichier=FICH[cat]+'.blend',categorie=cat,taille=[round(x,2) for x in t],vignette=nomf(nom)+'.png')
