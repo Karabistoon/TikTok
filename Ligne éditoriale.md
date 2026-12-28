@@ -5,7 +5,7 @@
 - **Ne jamais expliquer la morale.** Le spectateur fait le lien seul.
 - **Exactitude** : deux sources sérieuses par épisode. Ce qui est incertain est dit comme tel, ou coupé.
 - **À éviter** : massacres et drames récents, qui passent mal avec un personnage mignon.
-- **Durée** : plus d'une minute, viser 70 à 90 secondes.
+- **Durée** : plus d'une minute, viser 1 min 10 à 1 min 30.
 
 ## Le duo
 - **Le narrateur** : voix off de scientifique, calme et détaché. Il traite Coucou comme un cobaye qu'il envoie sur le terrain.

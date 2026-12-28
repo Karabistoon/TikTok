@@ -6,7 +6,7 @@ statut: script à valider
 
 > Des gens savaient. Le navire est parti quand même.
 
-## Script (70 à 85 secondes)
+## Script (environ 1 min 30, réactions comprises)
 
 Le narrateur parle, Coucou répond seulement par des gestes.
 
