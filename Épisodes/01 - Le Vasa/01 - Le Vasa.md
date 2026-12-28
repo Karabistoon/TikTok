@@ -70,7 +70,16 @@ Le narrateur parle, Coucou répond seulement par des gestes.
 - [x] L'épave, seuls les mâts dépassent
 
 ## Voix
-Narrateur : voix ElevenLabs « Antoine », ton calme et détaché. Validée.
+Narrateur : voix ElevenLabs « Rudy - Storyteller ». Elle remplace « Antoine », jugée trop plate.
+
+## Musique
+« The Builder », Kevin MacLeod, 123 battements par minute. Crédit obligatoire, à coller dans la description :
+
+```
+"The Builder" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+```
 
 ## Fabrication
 ![[apercu.jpg]]

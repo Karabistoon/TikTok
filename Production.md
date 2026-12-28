@@ -16,5 +16,5 @@
 - Tester chaque plan en vignette minuscule.
 
 ## Droits
-- Musique `musique_village.mp3` : composée par programme, sans échantillon externe.
-- Voix ElevenLabs : vérifier les conditions de l'offre avant de publier (usage commercial, mention).
+- Musique : morceaux existants et libres de droits (pas de musique composée par programme). Noter la licence et le crédit dans chaque épisode.
+- Voix ElevenLabs « Rudy - Storyteller ». L'offre gratuite interdit l'usage commercial et demande de créditer « elevenlabs.io » dans le titre.
