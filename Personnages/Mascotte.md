@@ -32,6 +32,9 @@ Coucou suit les mêmes règles que la [[Bibliothèque 3D]] : usure à trois éch
 - **Éclairage HDRI** : allumé dans `coucou.blend`, à la place des trois lampes et du monde uni. Le quai se reflète dans ses yeux. Case « Éclairage HDRI » pour comparer. Il ne suit pas Coucou dans une autre scène : y lancer `eclairage()`.
 - **Ombres progressives** : allumées dans `coucou.blend`, visibles sous EEVEE. Case « Ombres progressives » pour comparer. Dans une autre scène : `ombres()`, une fois les lampes posées.
 - **Reflets de la scène** : allumés dans `coucou.blend`, visibles sous EEVEE. Ses yeux, son bec et son laiton reflètent ce qui les entoure. Pour comparer : Raytracing → Method « Light Probe » et Max Roughness 0, ou `reflets(False)`. Dans une autre scène : `reflets()`, une fois la caméra posée.
+- **Lumière traversante** : le bec et la langue laissent entrer un peu de lumière. Case « Lumière traversante ». Le reste est opaque.
+- **Étalonnage et flou de mouvement** : allumés dans `coucou.blend`. Dans une autre scène : `flou(.4, sujet=squelette)` garde Coucou net quand il se déplace, puis `etalonnage()`.
+- **Particules** : `particules()` lève un peu de poussière sous ses pattes quand il marche sur un sol qui poudre.
 - **Textures** : lues dans `Bibliothèque/Textures/` par chemin relatif
 - **Réglages** : `Blender/scripts/coucou_matieres.py`, appelé par `coucou.py`
 - **Fichiers d'avant** : `Blender/Coucou avant usure et relief/`, `Blender/Coucou avant brillance/`, `Blender/Coucou avant occlusion/`, `Blender/Coucou avant HDRI/`, `Blender/Coucou avant ombres/` et `Blender/Coucou avant reflets/` (à remettre dans `Personnages/` pour qu'il trouve ses textures)

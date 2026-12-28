@@ -85,7 +85,7 @@ TEXTURES=os.path.normpath(os.path.join(ICI,'..','..','Bibliothèque','Textures')
 def _scene(S,ciels):   # occlusion, ombres progressives et reflets (sous EEVEE), éclairage HDRI de la bibliothèque ; le soleil vient de face, un peu à gauche, à la place des trois lampes
     import importlib.util as I;q=I.spec_from_file_location('bibliotheque_scene',os.path.join(ICI,'..','..','Bibliothèque','bibliotheque.py'));m=I.module_from_spec(q);q.loader.exec_module(m);m.occlusion(True,S)
     if not(S.world and 'ciel' in S.world):m.eclairage(True,S,tourner=47,exposition=-.2,lampes=('SUN','AREA'))
-    m.ombres(True,S);m.reflets(True,S)
+    m.ombres(True,S);m.reflets(True,S);m.flou(.4,S);m.etalonnage(True,S)
     for n in S.world.node_tree.nodes:
         if n.type=='TEX_ENVIRONMENT':n.image.filepath=ciels+os.path.basename(n.image.filepath.replace('\\','/'))
 def finir(S,sortie):   # cases de scène, atténuation réglée sur la caméra, chemins relatifs au fichier de sortie

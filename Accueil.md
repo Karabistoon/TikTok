@@ -30,6 +30,7 @@ mis_à_jour: 2026-12-28
 - [x] Éclairage HDRI du port de Stockholm à 15 h 30 (ambiance, reflets, soleil calé) : `eclairage()` dans la bibliothèque, allumé dans `coucou.blend` ; les six scènes du Vasa ne l'ont pas
 - [x] Ombres portées nettes au contact et floues au loin, au bord stable : `ombres()` dans la bibliothèque, allumées dans `coucou.blend` ; les six scènes du Vasa ne les ont pas
 - [x] Vrais reflets de la scène sur l'eau, les vitres, les sols lisses et le miroir : `reflets()` dans la bibliothèque, allumés dans `coucou.blend` ; les six scènes du Vasa ne les ont pas
+- [x] Amélioration du rendu en 15 étapes, sur la bibliothèque et Coucou (branche `amelioration-rendu`) : arêtes, bruit des vêtements, particules, lumière traversante, brume, flou, étalonnage. Suivi, réglages et temps : [[RENDU]] ; les six scènes du Vasa ne les ont pas
 - [ ] Refaire les vignettes et les planches de la bibliothèque avec l'usure, le relief et la brillance
 - [ ] Publier l'épisode 1
 

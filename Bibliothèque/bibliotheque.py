@@ -322,7 +322,7 @@ def particules(oui=True,scene=None,air=0,vent=(.10,.06,0),graine=1628):
     c=s.camera
     if air and c:
         k=c.matrix_world.normalized();f=c.data.view_frame(scene=s)
-        for _ in range(int(air)):z=u(1.2,5.5);x=[f[0].x+(f[2].x-f[0].x)*g.random(),f[0].y+(f[2].y-f[0].y)*g.random()];q=-f[0].z;pose(k@Vector((x[0]/q*z,x[1]/q*z,-z)),a-1e4,1e9,(0,0,0),u(.003,.006)*z**.5,2,(1,.93,.80),u(.25,.55),0,0,.9,.06,1)
+        for _ in range(int(air)):z=u(2.4,6);x=[f[0].x+(f[2].x-f[0].x)*g.random(),f[0].y+(f[2].y-f[0].y)*g.random()];q=-f[0].z;pose(k@Vector((x[0]/q*z,x[1]/q*z,-z)),a-1e4,1e9,(0,0,0),u(.003,.006)*z**.5,2,(1,.93,.80),u(.25,.55),0,0,.9,.06,1)
     if not P:s.update_tag();return None
     me=bpy.data.meshes.new(PARTICULES);me.vertices.add(len(P));me.vertices.foreach_set('co',[z for p in P for z in p[0]])
     for i,(n,ty) in enumerate((('naissance','FLOAT'),('vie','FLOAT'),('vitesse','FLOAT_VECTOR'),('taille','FLOAT'),('genre','FLOAT'),('teinte','FLOAT_VECTOR'),('force','FLOAT'),('gonfle','FLOAT'),('frein','FLOAT'),('remous','FLOAT'),('rythme','FLOAT'),('flotte','FLOAT'),('hasard','FLOAT'),('cadence','FLOAT')),1):
@@ -337,7 +337,7 @@ BRUME='Lumière volumétrique'
 def brume(oui=True,scene=None,densite=1,depuis=6,rayons=False,teinte=(1,.95,.88)):
     """Air légèrement visible. Dehors : une brume qui ne commence qu'à « depuis » mètres de la caméra, pour détacher le sujet du fond.
     rayons=True, pour un intérieur : des rais de lumière parallèles au soleil, comme par de hautes fenêtres hors champ.
-    À appeler quand la caméra et la lumière sont posées. densite : 1 = 0,6 % de lumière diffusée par mètre. Interrupteur : propriété de scène
+    À appeler quand la caméra et la lumière sont posées. densite : 1 = 0,45 % de lumière diffusée par mètre. Interrupteur : propriété de scène
     « Lumière volumétrique », ou brume(False) ; décochée, elle ne coûte rien."""
     s=scene or bpy.context.scene;s[BRUME]=bool(oui);s.id_properties_ui(BRUME).update(description="Brume légère au loin, ou rais de lumière en intérieur. Décocher pour revoir l'air transparent.")
     if not oui:s.update_tag();return None
@@ -362,7 +362,7 @@ def brume(oui=True,scene=None,densite=1,depuis=6,rayons=False,teinte=(1,.95,.88)
         r=N('ShaderNodeMapRange');r.interpolation_type='SMOOTHSTEP';J(x.outputs[0],r.inputs[0]);r.inputs[1].default_value=.47;r.inputs[2].default_value=.60;f=N('ShaderNodeMapRange');f.interpolation_type='SMOOTHSTEP';J(dist,f.inputs[0]);f.inputs[1].default_value=depuis*.8;f.inputs[2].default_value=depuis*1.15   # rien devant le sujet
         den=M('MULTIPLY',M('MULTIPLY',M('MULTIPLY',r.outputs[0],f.outputs[0]),haut),.075*densite)
     else:
-        r=N('ShaderNodeMapRange');r.interpolation_type='SMOOTHSTEP';J(dist,r.inputs[0]);r.inputs[1].default_value=depuis;r.inputs[2].default_value=depuis*3;den=M('MULTIPLY',M('MULTIPLY',r.outputs[0],haut),.006*densite)
+        r=N('ShaderNodeMapRange');r.interpolation_type='SMOOTHSTEP';J(dist,r.inputs[0]);r.inputs[1].default_value=depuis;r.inputs[2].default_value=depuis*3;den=M('MULTIPLY',M('MULTIPLY',r.outputs[0],haut),.0045*densite)
     J(den,v.inputs['Density']);J(v.outputs[0],so.inputs['Volume']);me.materials.append(m)
     o=bpy.data.objects.new(BRUME,me);o['brume']=1;s.collection.objects.link(o);o.location=(k.x,k.y,0);o.display_type='BOUNDS';o.hide_select=True;o.visible_shadow=False
     _piloter(o,'hide_render','not v',s,BRUME);_piloter(o,'hide_viewport','not v',s,BRUME);s.update_tag();return o
@@ -394,7 +394,7 @@ def _groupe_etalonnage():
     g=bpy.data.node_groups.get(ETALONNAGE)
     if g:return g
     g=bpy.data.node_groups.new(ETALONNAGE,'CompositorNodeTree');I=g.interface;I.new_socket('Image',in_out='OUTPUT',socket_type='NodeSocketColor');I.new_socket('Image',in_out='INPUT',socket_type='NodeSocketColor')
-    for n,v,a,b in(('Actif',1,0,1),('Contraste',.1,-.5,.5),('Hautes lumières',.80,.3,1),('Chaleur',.5,0,2),('Vignettage',.18,0,1),('Grain',.05,0,.3)):x=I.new_socket(n,in_out='INPUT',socket_type='NodeSocketFloat');x.default_value=v;x.min_value=a;x.max_value=b
+    for n,v,a,b in(('Actif',1,0,1),('Contraste',.15,-.5,.5),('Hautes lumières',.80,.3,1),('Chaleur',.4,0,2),('Vignettage',.15,0,1),('Grain',.05,0,.3)):x=I.new_socket(n,in_out='INPUT',socket_type='NodeSocketFloat');x.default_value=v;x.min_value=a;x.max_value=b
     N=g.nodes.new;J=g.links.new;e=N('NodeGroupInput');s=N('NodeGroupOutput');E=lambda n:e.outputs[n]
     def M(op,*v,cl=False):
         n=N('ShaderNodeMath');n.operation=op;n.use_clamp=cl
@@ -405,14 +405,14 @@ def _groupe_etalonnage():
     def mix(f,a,b):   # nombres
         return M('ADD',M('MULTIPLY',a,M('SUBTRACT',1.,f)),M('MULTIPLY',b,f))
     q=N('CompositorNodeSeparateColor');J(E('Image'),q.inputs[0]);C=[q.outputs[i] for i in range(3)];L=M('MAXIMUM',M('ADD',M('ADD',M('MULTIPLY',C[0],.2126),M('MULTIPLY',C[1],.7152)),M('MULTIPLY',C[2],.0722)),1e-4)
-    k=M('POWER',M('DIVIDE',L,.18),E('Contraste'))                                        # contraste sur la clarté seule : la teinte ne bouge pas
+    k=M('SMOOTH_MIN',M('POWER',M('DIVIDE',L,.18),E('Contraste')),1.03,.12)                                        # contraste sur la clarté seule : la teinte ne bouge pas. Il creuse les ombres sans pousser les clairs, sinon l'usure des murs blancs s'efface
     t=M('SMOOTH_MIN',M('SQRT',L),1.,.1)                                                 # 0 dans l'ombre, 1 en pleine lumière
     T=[M('ADD',1.,M('MULTIPLY',E('Chaleur'),mix(t,a,b))) for a,b in((-.05,.035),(-.005,.005),(.07,-.05))]   # ombres froides, lumières chaudes
     co=N('CompositorNodeImageCoordinates');J(E('Image'),co.inputs[0]);d=N('ShaderNodeVectorMath');d.operation='DISTANCE';J(co.outputs['Normalized'],d.inputs[0]);d.inputs[1].default_value=(.5,.5,0);r=N('ShaderNodeMapRange');r.interpolation_type='SMOOTHSTEP';J(d.outputs['Value'],r.inputs[0]);r.inputs[1].default_value=.30;r.inputs[2].default_value=.72;vi=M('SUBTRACT',1.,M('MULTIPLY',r.outputs[0],E('Vignettage')))
     kv=M('MULTIPLY',k,vi);C=[M('MULTIPLY',M('MULTIPLY',c,kv),x) for c,x in zip(C,T)]
     # hautes lumières : au-delà du seuil, le canal le plus fort tend vers 1 sans l'atteindre et les deux autres suivent (formule Khronos PBR Neutral)
     p=M('MAXIMUM',M('MAXIMUM',M('MAXIMUM',C[0],C[1]),C[2]),1e-4);h=E('Hautes lumières');D=M('SUBTRACT',1.0001,h);pn=M('SUBTRACT',1.,M('DIVIDE',M('MULTIPLY',D,D),M('MAXIMUM',M('SUBTRACT',M('ADD',p,D),h),1e-4)));fort=M('GREATER_THAN',p,h);pf=mix(fort,p,pn);rp=M('DIVIDE',pf,p);bl=M('MULTIPLY',fort,M('SUBTRACT',1.,M('DIVIDE',1.,M('ADD',1.,M('MULTIPLY',.15,M('MAXIMUM',M('SUBTRACT',p,pn),0.))))));A=[mix(bl,M('MULTIPLY',c,rp),pf) for c in C]
-    w=N('ShaderNodeMapRange');w.interpolation_type='SMOOTHSTEP';J(p,w.inputs[0]);w.inputs[1].default_value=1.3;w.inputs[2].default_value=2.4   # flammes et lumières vives : canal par canal, l'orange vire au jaune au lieu de rosir
+    w=N('ShaderNodeMapRange');w.interpolation_type='SMOOTHSTEP';J(p,w.inputs[0]);w.inputs[1].default_value=.8;w.inputs[2].default_value=1.   # au-delà du blanc, canal par canal : les murs clairs gardent leurs nuances et l'orange des flammes vire au jaune au lieu de rosir
     seul=lambda c:mix(M('GREATER_THAN',c,h),c,M('SUBTRACT',1.,M('DIVIDE',M('MULTIPLY',D,D),M('MAXIMUM',M('SUBTRACT',M('ADD',c,D),h),1e-4))));C=[mix(w.outputs[0],a,seul(c)) for a,c in zip(A,C)]
     fr=N('CompositorNodeSceneTime').outputs['Frame'];m=N('ShaderNodeVectorMath');m.operation='SCALE';J(co.outputs['Pixel'],m.inputs[0]);m.inputs['Scale'].default_value=.62;z=N('ShaderNodeCombineXYZ');J(M('MULTIPLY',fr,7.3),z.inputs[2]);a=N('ShaderNodeVectorMath');a.operation='ADD';J(m.outputs[0],a.inputs[0]);J(z.outputs[0],a.inputs[1])
     no=N('ShaderNodeTexNoise');no.noise_dimensions='3D';no.inputs['Scale'].default_value=1;no.inputs['Detail'].default_value=0;J(a.outputs[0],no.inputs['Vector']);gr=M('ADD',1.,M('MULTIPLY',M('SUBTRACT',no.outputs[0],.5),M('MULTIPLY',E('Grain'),M('SUBTRACT',9.,M('MULTIPLY',t,7.)))))   # plus présent dans les tons sombres, change à chaque image

@@ -26,7 +26,7 @@ aller(prendre("Paysan"), (-4, 0, 0), (2, 0, 0), 1, 96)
 - Les costumes sont simplifiés. Vérifier l'époque et le pays pour chaque épisode.
 
 ## Usure des surfaces
-Les grandes surfaces de 114 objets (bâtiments, décors, véhicules, mobilier, nature) portent un bruit à trois échelles : grandes plages, variation moyenne, grain fin. Les tailles sont en mètres et dépendent de l'objet. Personnages, animaux, accessoires, symboles, nuages et flammes restent lisses.
+Les grandes surfaces de 114 objets (bâtiments, décors, véhicules, mobilier, nature) portent un bruit à trois échelles : grandes plages, variation moyenne, grain fin. Les tailles sont en mètres et dépendent de l'objet. Les vêtements, pelages et plumages de 63 personnages et animaux en portent une version plus discrète, calée sur la pose de repos : les nuances suivent les bras et les jambes. Accessoires, symboles, nuages, flammes, peau et yeux restent lisses.
 
 - Interrupteur : Propriétés > Scène > Propriétés personnalisées, case « Usure des surfaces ». `prendre()` ajoute la case à la scène. Par script : `usure(False)` ou `usure(True)`.
 - Objet glissé à la main dans une scène sans cette case : l'usure est visible. Lancer `usure()` une fois pour avoir la case.
@@ -147,6 +147,61 @@ reflets(False)     # le rendu d'avant, au pixel près
 - Écart moyen à Cycles, sur 255 : damier 6,0 → 3,2, parquet 4,6 → 2,9, eau 5,7 → 4,1, miroir 9,6 → 5,2.
 - Sans effet sous Cycles, sauf le tain du Miroir.
 - Fichiers d'avant : `Blender/Bibliothèque avant reflets/`.
+
+## Arêtes adoucies
+Un petit chanfrein sur les arêtes vives de 137 objets, pour qu'elles accrochent la lumière. Largeur : 1,2 % de l'objet, 2 cm au plus.
+- Interrupteur : case « Arêtes adoucies », ou `aretes(False)` / `aretes()`.
+- Pas sur les personnages, les animaux ni Coucou : leurs arêtes vives sont cachées ou déjà arrondies.
+- Réglages en tête de `Blender/scripts/bibliotheque/modeles_bibliotheque.py`.
+
+## Particules
+```python
+particules()          # quand les objets et les animations sont posés
+particules(air=30)    # plus 30 grains de poussière dans la lumière, pour un intérieur
+particules(False)
+```
+- Feu de camp, torche, cheminée, flamme, bombe, volcan : braises et fumée. Elles restent en l'air si la flamme bouge.
+- Personnages, animaux et Coucou : un peu de poussière à chaque pied qui se pose. Seulement sur les sols qui poudrent (pavé, terre, sable, herbe, neige…), à la couleur du sol. Rien sur le marbre, le parquet ou un tapis.
+- Rien à cuire : tout se déduit du numéro d'image. Une image rendue seule est identique à celle de la suite.
+- À rappeler si une animation ou un feu change. Interrupteur : case « Particules ».
+
+## Lumière traversante
+La lumière entre dans la peau, les lèvres, le bec, les cornes, la cire, les feuilles, les pétales, les voiles, les tentes et les drapeaux, et en ressort plus loin (subsurface scattering).
+- Interrupteur : case « Lumière traversante », ou `translucide(False)` / `translucide()`.
+- Les vêtements portés, les sacs et les sols en herbe restent opaques.
+- À contre-jour, l'effet est plus discret que sous Cycles.
+- Réglages : table `MATIERES` de `Blender/scripts/bibliotheque/translucide_bibliotheque.py`.
+
+## Lumière volumétrique
+```python
+brume()                # dehors : brume légère qui commence à 6 m de la caméra
+brume(depuis=8)        # la repousse derrière un sujet plus loin
+brume(rayons=True)     # dedans : rais obliques dans l'axe du soleil
+brume(False)
+```
+À appeler quand la caméra et la lumière sont posées. Interrupteur : case « Lumière volumétrique » ; décochée, elle ne coûte rien.
+
+## Flou de mouvement
+```python
+flou(.4)               # de 0 (aucun) à 1 ; .5 = cinéma
+flou(.4, sujet=r)      # garde r net même s'il traverse le cadre
+flou(0)
+```
+- Un plan fixe sans mouvement rend la même image qu'avant.
+- EEVEE ne sait pas épargner un seul objet : avec `sujet`, l'obturateur se referme quand le sujet va vite, et tout le reste devient net aussi.
+- Interrupteur : case « Motion Blur » des propriétés de rendu.
+
+## Étalonnage
+`etalonnage()` pose un seul nœud, « Étalonnage », juste avant la sortie du compositing : contraste, hautes lumières, chaleur, vignettage, grain. Mettre une valeur à 0 coupe cet effet (hautes lumières : 1).
+- Vue « Standard » à garder. AgX ternirait le rose de Coucou.
+- Les blancs ne brûlent plus : avant, 14 % de l'image de la salle avait un canal saturé. Le rose de Coucou bouge de 4 niveaux sur 255 au plus.
+- Interrupteur : case « Étalonnage », ou `etalonnage(False)`.
+
+## Tout allumer, dans l'ordre
+```python
+eclairage(fond=True); ombres(); reflets(); particules(); brume(); flou(.4, sujet=r); etalonnage()
+```
+Les autres effets sont déjà dans les objets. Avec tout, une image de 1080 × 1920 prend 0,6 à 0,95 s. Détail par étape, cadrages et captures : [[RENDU]].
 
 ## Ajouter un objet
 L'écrire dans `Blender/scripts/bibliotheque/`, lancer `construire.py` sur ce dossier avec le nom de la catégorie, puis `planches.py`.
