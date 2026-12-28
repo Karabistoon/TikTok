@@ -1,12 +1,15 @@
 # Mascotte
 
-![[concepts_mascotte.png]]
+![[voyageurs_du_temps.png]]
 
-## Concepts à départager
-1. **Le fantôme** : il a tout vu, il change de chapeau à chaque époque.
-2. **Le buste** : statue antique blasée, en baskets rouges.
-3. **Le parchemin** : il raconte ce qui est écrit sur lui.
-4. **Le pigeon** : perché sur les statues depuis toujours, il juge les humains.
+## Contrainte
+La mascotte voyage dans le temps, et ça se voit dans son corps.
+
+## Candidats
+1. **Coucou** : l'oiseau d'une horloge à coucou. Sa maison est sa machine à voyager dans le temps. Couleur réservée : rose vif.
+2. **Le sablier** : il se retourne pour changer d'époque. Le sable peut servir de compte à rebours de la vidéo.
+
+Premiers concepts, sans voyage dans le temps : ![[concepts_mascotte.png]]
 
 **Choix** : à faire
 

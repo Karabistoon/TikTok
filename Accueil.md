@@ -13,7 +13,7 @@ mis_à_jour: 2026-12-28
 ## Où on en est
 - [x] Direction choisie : événements historiques
 - [x] Faits du Vasa vérifiés
-- [ ] Choisir la mascotte parmi les 4 concepts
+- [ ] Choisir la mascotte : Coucou ou le sablier
 - [ ] Valider le script du Vasa
 - [ ] Voix, puis scène, puis rendu
 - [ ] Publier l'épisode 1
