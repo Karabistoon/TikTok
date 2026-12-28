@@ -17,6 +17,7 @@
     particules()                                      # braises et fumée des feux, poussière sous les pas ; particules(air=30) ajoute des grains dans la lumière ; particules(False) les coupe
     translucide(False)                                # coupe la lumière qui traverse la peau, les feuilles, la cire et les tissus fins ; translucide() la remet
     brume()                                           # brume légère au loin ; brume(rayons=True) : rais de lumière en intérieur ; brume(False) la coupe
+    flou(.4)                                          # flou de mouvement, de 0 (aucun) à 1 ; flou(.4, sujet=r) garde r net
 """
 import bpy,json,os,random
 from math import radians,atan2,degrees,pi,sin,cos
@@ -237,15 +238,15 @@ def _groupe_particules():
         return n.outputs[1 if vec and op in('LENGTH','DOT_PRODUCT') else 0]
     def fois(v,k):n=N('ShaderNodeVectorMath',operation='SCALE');J(v,n.inputs[0]);J(k,n.inputs['Scale']);return n.outputs[0]
     e=N('NodeGroupInput');s=N('NodeGroupOutput');vie=lit('vie');h=lit('hasard');gr=lit('gonfle');fl=lit('flotte')
-    age=M('DIVIDE',M('SUBTRACT',N('GeometryNodeInputSceneTime').outputs['Frame'],lit('naissance')),lit('cadence'));k=M('DIVIDE',age,vie)
-    de=N('GeometryNodeDeleteGeometry',domain='POINT');J(e.outputs[0],de.inputs[0]);J(M('MAXIMUM',M('LESS_THAN',k,0.),M('GREATER_THAN',k,.999)),de.inputs[1])
+    age=M('DIVIDE',M('SUBTRACT',N('GeometryNodeInputSceneTime').outputs['Frame'],lit('naissance')),lit('cadence'));k0=M('DIVIDE',age,vie);k=M('MINIMUM',M('MAXIMUM',k0,0.),1.);age=M('MULTIPLY',k,vie)
+    vif=M('MULTIPLY',M('GREATER_THAN',k0,0.),M('LESS_THAN',k0,.999))   # taille nulle avant et après : la liste reste la même d'une image à l'autre, sinon le flou de mouvement relierait des grains différents
     dep=fois(lit('vitesse','FLOAT_VECTOR'),M('MULTIPLY',age,M('SUBTRACT',1.,M('MULTIPLY',M('MULTIPLY',k,.5),lit('frein')))))
     no=N('ShaderNodeTexNoise',noise_dimensions='4D');no.inputs['Scale'].default_value=1.3;no.inputs['Detail'].default_value=1;ou=N('ShaderNodeCombineXYZ');J(M('MULTIPLY',h,97.),ou.inputs[0]);J(M('MULTIPLY',h,31.),ou.inputs[1]);J(ou.outputs[0],no.inputs['Vector']);J(M('MULTIPLY',age,lit('rythme')),no.inputs['W'])
     re=fois(M('SUBTRACT',no.outputs[1],(.5,.5,.5),vec=True),M('MULTIPLY',lit('remous'),M('MINIMUM',1.,M('ADD',k,fl))))
-    po=N('GeometryNodeSetPosition');J(de.outputs[0],po.inputs[0]);J(M('ADD',dep,re,vec=True),po.inputs['Offset'])
+    po=N('GeometryNodeSetPosition');J(e.outputs[0],po.inputs[0]);J(M('ADD',dep,re,vec=True),po.inputs['Offset'])
     # fondu : apparaît vite, s'efface doucement ; les grains en suspension scintillent un peu
     fo=M('MULTIPLY',lit('force'),M('MULTIPLY',M('MINIMUM',1.,M('ADD',M('MULTIPLY',k,8.),fl)),M('POWER',M('SUBTRACT',1.,k),1.3)))
-    ta=M('MULTIPLY',lit('taille'),M('ADD',M('MULTIPLY',M('SUBTRACT',1.,gr),M('SUBTRACT',1.,k)),M('MULTIPLY',gr,M('ADD',.3,M('MULTIPLY',.7,M('SQRT',k))))))
+    ta=M('MULTIPLY',M('MULTIPLY',vif,lit('taille')),M('ADD',M('MULTIPLY',M('SUBTRACT',1.,gr),M('SUBTRACT',1.,k)),M('MULTIPLY',gr,M('ADD',.3,M('MULTIPLY',.7,M('SQRT',k))))))
     x=po.outputs[0]
     for nom,ty,v in(('fondu','FLOAT',fo),('teinte','FLOAT_VECTOR',lit('teinte','FLOAT_VECTOR'))):
         q=N('GeometryNodeStoreNamedAttribute',data_type=ty,domain='POINT');J(x,q.inputs[0]);q.inputs['Name'].default_value=nom;J(v,q.inputs['Value']);x=q.outputs[0]
@@ -364,6 +365,29 @@ def brume(oui=True,scene=None,densite=1,depuis=6,rayons=False,teinte=(1,.95,.88)
     J(den,v.inputs['Density']);J(v.outputs[0],so.inputs['Volume']);me.materials.append(m)
     o=bpy.data.objects.new(BRUME,me);o['brume']=1;s.collection.objects.link(o);o.location=(k.x,k.y,0);o.display_type='BOUNDS';o.hide_select=True;o.visible_shadow=False
     _piloter(o,'hide_render','not v',s,BRUME);_piloter(o,'hide_viewport','not v',s,BRUME);s.update_tag();return o
+def flou(quantite=.4,scene=None,sujet=None,net=3):
+    """Flou de mouvement d'EEVEE. quantite : part de l'image pendant laquelle l'obturateur reste ouvert, de 0 (aucun flou) à 1 ; .5 = cinéma.
+    Ce qui ne bouge pas à l'écran reste net : décor en plan fixe, ou sujet suivi par la caméra.
+    sujet : objet (ou liste) à garder net même s'il traverse le cadre, par exemple le squelette de Coucou. EEVEE ne sait pas épargner un seul
+    objet : l'obturateur se referme donc, image par image, pour que sa tête et son corps ne filent jamais de plus de « net » pixels.
+    À rappeler si l'animation change. Interrupteur : case « Motion Blur » des propriétés de rendu, ou flou(0) / flou(False)."""
+    s=scene or bpy.context.scene;r=s.render;q=.4 if quantite is True else float(quantite);c=s.camera
+    if s.get('flou images'):
+        a,b=s['flou images'];del s['flou images']
+        for f in range(a,b+1):
+            try:r.keyframe_delete('motion_blur_shutter',frame=f)
+            except RuntimeError:pass
+    r.use_motion_blur=q>0
+    if q<=0:return
+    r.motion_blur_shutter=min(1,q);r.motion_blur_position='CENTER';s.eevee.motion_blur_steps=1;s.eevee.motion_blur_max=32;s.eevee.motion_blur_depth_scale=100
+    if not sujet or not c:return
+    from bpy_extras.object_utils import world_to_camera_view as vue
+    L=list(sujet) if isinstance(sujet,(list,tuple)) else [sujet];im=s.frame_current;P=[];T=range(s.frame_start-1,s.frame_end+2);x,y=r.resolution_x,r.resolution_y
+    for f in T:
+        s.frame_set(f);P.append([(v.x*x,v.y*y) for o in L for p in([o.matrix_world@b.head for b in o.pose.bones if b.name in('Tete','tete','Corps','maison')] if o.type=='ARMATURE' else [o.matrix_world.translation]) for v in(vue(s,c,p),)])
+    s.frame_set(im);V=[max((((a[0]-b[0])**2+(a[1]-b[1])**2)**.5 for a,b in zip(p,n)),default=0)/2 for p,n in zip(P,P[2:])]   # pixels par image
+    for f,v in zip(range(s.frame_start,s.frame_end+1),V):r.motion_blur_shutter=min(q,1,net/max(v,.001));r.keyframe_insert('motion_blur_shutter',frame=f)
+    s['flou images']=(s.frame_start,s.frame_end);s.frame_set(im)
 def _charger(nom):
     if nom not in INDEX:raise KeyError(f"« {nom} » absent. Proches : {chercher(nom[:4])[:8]}")
     if nom in _m:
