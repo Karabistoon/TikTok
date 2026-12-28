@@ -14,8 +14,9 @@ mis_à_jour: 2026-12-28
 - [x] Direction choisie : événements historiques
 - [x] Faits du Vasa vérifiés
 - [x] Mascotte choisie : Coucou, articulée, avec son animation de voyage
-- [ ] Valider le script du Vasa
-- [ ] Voix, puis scène, puis rendu
+- [x] Script du Vasa validé
+- [ ] Valider la voix du narrateur
+- [ ] Terminer les décors, animer, faire le rendu
 - [ ] Publier l'épisode 1
 
 ## Engagement

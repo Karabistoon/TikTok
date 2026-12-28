@@ -1,6 +1,6 @@
 ---
 type: épisode
-statut: script à valider
+statut: script validé, décors en cours
 ---
 # 01 - Le Vasa
 
@@ -60,8 +60,14 @@ Le narrateur parle, Coucou répond seulement par des gestes.
 - [WGBH, 2016](https://www.wgbh.org/news/2016-10-11/new-clues-emerge-in-centuries-old-swedish-shipwreck)
 - [Discover Magazine](https://www.discovermagazine.com/the-sciences/the-vasa-warship-sank-after-only-25-minutes-of-sailing-taking-30-lives-with)
 
-## Décors à construire
-1. Le chantier, la coque vue d'en bas
-2. Le pont, qui penche, et des marins simples
-3. Le port et la mer, avec les deux rafales
-4. La salle d'enquête
+## Décors
+![[vasa_decors.jpg]]
+
+- [x] Le quai et le navire (`vasa_quai.blend`)
+- [x] Le pont, l'amiral et les trente marins (`vasa_pont.blend`)
+- [x] La mer et le navire qui se couche (`vasa_mer.blend`)
+- [ ] La salle d'enquête
+- [ ] L'épave, seuls les mâts dépassent
+
+## Voix
+Essai du narrateur sur les cinq premières répliques : voix ElevenLabs « Antoine », ton calme et détaché. À valider.
