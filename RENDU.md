@@ -46,6 +46,7 @@ Caméra : 30 mm, champ vertical de 44°, à 4 à 8 m du sujet, fixe. Captures da
 | 4. Rugosité | déjà en place, revérifié | case « Brillance des matières », `brillance()` : 60 matières de 0,06 à 0,95, cartes d'usure et d'humidité de près. Table : [[Brillance des matières]] | étapes 2 à 8 ensemble : +0,09 / +0,25 / +0,10 s | aucun |
 | 5. Occlusion ambiante | déjà en place, revérifié | `occlusion()` : rayon 30 cm, demi-résolution, débruitée. Case « Raytracing » de Blender | +0,02 à 0,03 s | aucun contour noir ; les pieds et le tonneau tiennent au sol |
 | 6. Éclairage | fait | case « Éclairage HDRI », `eclairage()` : port de Stockholm, 15 h 30, soleil calé dessus. Nouveau dans les cadrages : `fond=True` montre le port derrière la scène, à la place du gris uni | 0 s | le port est un peu flou en fond (image de 2048 px) : il passe pour un flou de profondeur |
+| 7. Ombres | déjà en place, revérifié | case « Ombres progressives », `ombres()` : flou de 1 cm au contact à 20 cm à 3 m | +0,04 s | aucun |
 
 ## Ce qui manque aux modèles (étape 1)
 - **Aucun modèle téléchargé.** Les 305 objets forment déjà une famille cohérente, sans forme provisoire. Des modèles réalistes tout faits jureraient avec Coucou.
