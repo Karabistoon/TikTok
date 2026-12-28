@@ -1,0 +1,11 @@
+# Obsidian : état propre à chaque machine
+.obsidian/workspace*.json
+.trash/
+# Blender : sauvegardes automatiques
+*.blend[0-9]*
+# Vidéos finales et voix générées : gardées hors de Git
+Rendus/
+Voix/
+__pycache__/
+.DS_Store
+Thumbs.db

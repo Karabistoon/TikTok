@@ -1,0 +1,20 @@
+# Production
+
+1. Faits et sources
+2. Script, validé avant toute image
+3. Voix
+4. Scène Blender, calée sur la voix
+5. Rendu sur le PC de jeu (Eevee, environ 0,25 s par image)
+6. Voix, musique et sous-titres
+7. Publication, avec l'étiquette IA
+
+## Réglages
+1080 × 1920, 24 images par seconde, Blender 5.3 ou plus récent.
+
+## Règles visuelles
+- Une couleur est réservée à la mascotte, absente du décor.
+- Tester chaque plan en vignette minuscule.
+
+## Droits
+- Musique `musique_village.mp3` : composée par programme, sans échantillon externe.
+- Voix ElevenLabs : vérifier les conditions de l'offre avant de publier (usage commercial, mention).
