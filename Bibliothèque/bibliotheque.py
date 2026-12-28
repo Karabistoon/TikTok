@@ -16,6 +16,7 @@
     reflets()                                         # vrai reflet de la scène dans l'eau, les vitres, les sols lisses et le miroir ; reflets(False) le coupe
     particules()                                      # braises et fumée des feux, poussière sous les pas ; particules(air=30) ajoute des grains dans la lumière ; particules(False) les coupe
     translucide(False)                                # coupe la lumière qui traverse la peau, les feuilles, la cire et les tissus fins ; translucide() la remet
+    brume()                                           # brume légère au loin ; brume(rayons=True) : rais de lumière en intérieur ; brume(False) la coupe
 """
 import bpy,json,os,random
 from math import radians,atan2,degrees,pi,sin,cos
@@ -124,7 +125,7 @@ def ombres(oui=True,scene=None):
                    ('shadow_filter_radius',0),                   # ce filtre élargissait le contact et suivait la grille : bord instable, lumière sous les objets
                    ('shadow_maximum_resolution',.00025)):        # 0,25 mm au lieu de 1 : ne joue qu'en gros plan
             a=getattr(l,p);_piloter(l,p,'max(v,%d)'%a if isinstance(a,bool) else '%r+v*%r'%(a,n-a),s,OMBRES)
-    m=[o.name for o in s.objects if o.type=='MESH' and not o.visible_shadow and not o.hide_render and not o.get('particules')]
+    m=[o.name for o in s.objects if o.type=='MESH' and not o.visible_shadow and not o.hide_render and not o.get('particules') and not o.get('brume')]
     if m:print('ombres() : ces objets ne projettent pas d\'ombre (Propriétés d\'objet > Visibilité > Ombre) :',m)
     s.update_tag()
 PLANS=('miroir','marbre','verre','vitre','écran','céramique','glace')   # assez lisses pour une sonde plane ; l'eau et le parquet se contentent de la trace à l'écran
@@ -330,6 +331,39 @@ TRANSLUCIDE='Lumière traversante'
 def translucide(oui=True,scene=None):
     """Interrupteur de la lumière qui traverse la peau, les feuilles, les pétales, la cire et les tissus fins (subsurface scattering)."""
     s=scene or bpy.context.scene;s[TRANSLUCIDE]=bool(oui);s.id_properties_ui(TRANSLUCIDE).update(description='Lumière qui traverse la peau, les feuilles, les pétales, la cire et les tissus fins. Décocher pour revoir les matières opaques.');s.update_tag()
+BRUME='Lumière volumétrique'
+def brume(oui=True,scene=None,densite=1,depuis=6,rayons=False,teinte=(1,.95,.88)):
+    """Air légèrement visible. Dehors : une brume qui ne commence qu'à « depuis » mètres de la caméra, pour détacher le sujet du fond.
+    rayons=True, pour un intérieur : des rais de lumière parallèles au soleil, comme par de hautes fenêtres hors champ.
+    À appeler quand la caméra et la lumière sont posées. densite : 1 = 0,6 % de lumière diffusée par mètre. Interrupteur : propriété de scène
+    « Lumière volumétrique », ou brume(False) ; décochée, elle ne coûte rien."""
+    s=scene or bpy.context.scene;s[BRUME]=bool(oui);s.id_properties_ui(BRUME).update(description="Brume légère au loin, ou rais de lumière en intérieur. Décocher pour revoir l'air transparent.")
+    if not oui:s.update_tag();return None
+    for o in [o for o in s.objects if o.get('brume')]:
+        d=o.data;m=d.materials[0];bpy.data.objects.remove(o);bpy.data.meshes.remove(d);bpy.data.materials.remove(m)
+    c=s.camera;e=s.eevee;bpy.context.view_layer.update();k=c.matrix_world.translation if c else Vector((0,-8,1.5));S=max((o for o in s.objects if o.type=='LIGHT' and o.data.type=='SUN' and not o.hide_render),key=lambda o:o.data.energy,default=None)
+    e.volumetric_tile_size='8';e.volumetric_samples=32;e.volumetric_sample_distribution=.6;e.use_volumetric_shadows=False;e.volumetric_start=.5;e.volumetric_end=60 if not rayons else 16
+    l=60 if not rayons else 14;me=bpy.data.meshes.new(BRUME);me.from_pydata([(x*l,y*l,z) for x in(-1,1) for y in(-1,1) for z in(-2,l*.5)],[],[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)])
+    m=bpy.data.materials.new(BRUME);m.use_nodes=True;t=m.node_tree;t.nodes.clear();N=t.nodes.new;J=t.links.new
+    def M(op,a,b=None,cl=False):
+        n=N('ShaderNodeMath');n.operation=op;n.use_clamp=cl
+        for i,x in enumerate((a,b)):
+            if hasattr(x,'node'):J(x,n.inputs[i])
+            elif x is not None:n.inputs[i].default_value=x
+        return n.outputs[0]
+    g=N('ShaderNodeNewGeometry').outputs['Position'];so=N('ShaderNodeOutputMaterial');v=N('ShaderNodeVolumeScatter');v.inputs['Color'].default_value=(*teinte,1);v.inputs['Anisotropy'].default_value=.25
+    n=N('ShaderNodeVectorMath');n.operation='DISTANCE';J(g,n.inputs[0]);n.inputs[1].default_value=k;dist=n.outputs['Value']
+    z=N('ShaderNodeSeparateXYZ');J(g,z.inputs[0]);haut=M('POWER',2.718,M('MULTIPLY',z.outputs[2],-1/(9 if not rayons else 6)))   # plus dense près du sol
+    if rayons:   # nappes de densité qui contiennent la direction du soleil et celle du regard : elles se lisent comme des rais obliques
+        d=(S.matrix_world.to_3x3()@Vector((0,0,1))) if S else Vector((-.5,-.5,.7));a=d.cross(c.matrix_world.to_3x3()@Vector((0,0,1)) if c else Vector((0,-1,0)));a=a.normalized() if a.length>.05 else Vector((1,0,0))
+        q=N('ShaderNodeVectorMath');q.operation='DOT_PRODUCT';J(g,q.inputs[0]);q.inputs[1].default_value=a;x=N('ShaderNodeTexNoise');x.noise_dimensions='1D';x.inputs['Scale'].default_value=1.5;x.inputs['Detail'].default_value=1;J(q.outputs['Value'],x.inputs['W'])
+        r=N('ShaderNodeMapRange');r.interpolation_type='SMOOTHSTEP';J(x.outputs[0],r.inputs[0]);r.inputs[1].default_value=.47;r.inputs[2].default_value=.60;f=N('ShaderNodeMapRange');f.interpolation_type='SMOOTHSTEP';J(dist,f.inputs[0]);f.inputs[1].default_value=depuis*.8;f.inputs[2].default_value=depuis*1.15   # rien devant le sujet
+        den=M('MULTIPLY',M('MULTIPLY',M('MULTIPLY',r.outputs[0],f.outputs[0]),haut),.075*densite)
+    else:
+        r=N('ShaderNodeMapRange');r.interpolation_type='SMOOTHSTEP';J(dist,r.inputs[0]);r.inputs[1].default_value=depuis;r.inputs[2].default_value=depuis*3;den=M('MULTIPLY',M('MULTIPLY',r.outputs[0],haut),.006*densite)
+    J(den,v.inputs['Density']);J(v.outputs[0],so.inputs['Volume']);me.materials.append(m)
+    o=bpy.data.objects.new(BRUME,me);o['brume']=1;s.collection.objects.link(o);o.location=(k.x,k.y,0);o.display_type='BOUNDS';o.hide_select=True;o.visible_shadow=False
+    _piloter(o,'hide_render','not v',s,BRUME);_piloter(o,'hide_viewport','not v',s,BRUME);s.update_tag();return o
 def _charger(nom):
     if nom not in INDEX:raise KeyError(f"« {nom} » absent. Proches : {chercher(nom[:4])[:8]}")
     if nom in _m:

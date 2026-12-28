@@ -42,7 +42,7 @@ def monter(vue,etape=99,sans=(),pct=50,image=IMAGE):
     s=bpy.data.lights.new('Soleil','SUN');s.energy=2.6;s.angle=.09;s.color=(1,.94,.84);o=bpy.data.objects.new('Soleil',s);S.collection.objects.link(o);o.rotation_euler=V((.55,.62,-.75)).to_track_quat('-Z','Y').to_euler()
     k=bpy.data.cameras.new('Caméra');o=bpy.data.objects.new('Caméra',k);S.collection.objects.link(o);S.camera=o;k.sensor_fit='VERTICAL';k.sensor_height=24;k.lens=30;d=V(d).normalized();o.location=V(c)+d*l;o.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler()
     r=S.render;r.engine='BLENDER_EEVEE';S.eevee.taa_render_samples=32;S.view_settings.view_transform='Standard';r.resolution_x,r.resolution_y=1080,1920;r.resolution_percentage=int(pct);r.image_settings.file_format='PNG';r.image_settings.color_mode='RGB';S.frame_set(int(image));effets(etape,sans,vue);return S
-REGLAGES={6:lambda v:dict(fond=True),9:lambda v:dict(air=dict(quai=0,salle=30,portrait=0)[v])}   # 6 : le ciel du port se voit derrière la scène
+REGLAGES={6:lambda v:dict(fond=True),9:lambda v:dict(air=dict(quai=0,salle=30,portrait=0)[v]),11:lambda v:dict(rayons=v=='salle',depuis=dict(quai=8,salle=6,portrait=4)[v])}   # 6 : le ciel du port se voit derrière la scène
 def effets(etape=99,sans=(),vue='quai'):   # dans l'ordre des étapes de RENDU.md
     for n,f in ((1,B.aretes),(2,B.usure),(3,B.relief),(4,B.brillance),(5,B.occlusion),(10,B.translucide)):f(etape>=n and f.__name__ not in sans)
     for n,f in ((6,'eclairage'),(7,'ombres'),(8,'reflets'),(9,'particules'),(11,'brume'),(12,'flou'),(13,'etalonnage')):
